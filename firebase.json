@@ -1,7 +1,7 @@
 {
   "hosting": {
-    "public": "static",
-    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+    "public": "templates",
+    "ignore": ["firebase.json", "**/.*"],
     "rewrites": [
       { "source": "**", "destination": "/index.html" }
     ]
