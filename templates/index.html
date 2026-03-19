@@ -1,240 +1,181 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
+  <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>PetroSER — Well Log Analysis</title>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Courier+Prime:wght@400;700&family=Anton&display=swap" rel="stylesheet"/>
   <style>
     :root {
-      --black:  #000000;
-      --black2: #0a0a0a;
-      --black3: #111111;
-      --black4: #1a1a1a;
-      --black5: #2a2a2a;
-      --white:  #ffffff;
-      --white2: #e8e8e8;
-      --white3: #aaaaaa;
-      --white4: #555555;
-      --white5: #333333;
+      --black:#000; --black2:#0a0a0a; --black3:#111; --black4:#1a1a1a;
+      --black5:#2a2a2a; --white:#fff; --white2:#e8e8e8; --white3:#aaa;
+      --white4:#555; --white5:#333;
     }
-
-    * { margin:0; padding:0; box-sizing:border-box; }
-    html { scroll-behavior:smooth; }
-
-    body {
-      background: var(--black);
-      color: var(--white2);
-      font-family: 'Courier Prime', monospace;
-      min-height: 100vh;
-      overflow-x: hidden;
-      /* Bianconeri diagonal stripes — subtle jersey texture */
-      background-image: repeating-linear-gradient(
-        -55deg,
-        transparent 0px, transparent 20px,
-        rgba(255,255,255,0.013) 20px, rgba(255,255,255,0.013) 40px
-      );
+    *{margin:0;padding:0;box-sizing:border-box;}
+    html{scroll-behavior:smooth;}
+    body{
+      background:var(--black); color:var(--white2);
+      font-family:'Courier Prime',monospace; min-height:100vh; overflow-x:hidden;
+      background-image:repeating-linear-gradient(-55deg,transparent 0,transparent 20px,rgba(255,255,255,.013) 20px,rgba(255,255,255,.013) 40px);
     }
+    ::-webkit-scrollbar{width:4px;}
+    ::-webkit-scrollbar-track{background:var(--black);}
+    ::-webkit-scrollbar-thumb{background:var(--black5);border-radius:2px;}
 
-    ::-webkit-scrollbar { width:4px; }
-    ::-webkit-scrollbar-track { background:var(--black); }
-    ::-webkit-scrollbar-thumb { background:var(--black5); border-radius:2px; }
-
-    @keyframes pulse   { 0%,100%{opacity:1} 50%{opacity:0.2} }
-    @keyframes shimmer { 0%{background-position:200% center} 100%{background-position:-200% center} }
-    @keyframes fadeIn  { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.2}}
+    @keyframes shimmer{0%{background-position:200% center}100%{background-position:-200% center}}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes spin{to{transform:rotate(360deg)}}
 
     /* ══ HEADER ══ */
-    header {
-      border-bottom: 2px solid var(--white);
-      padding: 0 32px;
-      display: flex; align-items: stretch; justify-content: space-between;
-      background: var(--black);
-      position: sticky; top:0; z-index:100;
-      animation: fadeIn .5s ease both;
-      min-height: 64px;
+    header{
+      border-bottom:2px solid var(--white); padding:0 32px;
+      display:flex; align-items:stretch; justify-content:space-between;
+      background:var(--black); position:sticky; top:0; z-index:100;
+      animation:fadeIn .5s ease both; min-height:64px;
     }
-    .logo-block {
-      display:flex; align-items:center; gap:0;
-      border-right: 2px solid var(--white);
-      padding-right: 24px; margin-right: 24px;
+    .logo-block{display:flex;align-items:center;border-right:2px solid var(--white);padding-right:24px;margin-right:24px;}
+    .logo-petro{font-family:'Bebas Neue',sans-serif;font-size:38px;color:var(--white);letter-spacing:3px;line-height:1;text-shadow:0 0 40px rgba(255,255,255,.2);}
+    .logo-ser{font-family:'Bebas Neue',sans-serif;font-size:38px;background:linear-gradient(135deg,#888 0%,#fff 25%,#bbb 50%,#fff 75%,#999 100%);background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:shimmer 4s linear infinite;letter-spacing:3px;line-height:1;}
+    .logo-by{font-size:8px;color:var(--white4);margin-left:10px;letter-spacing:2px;align-self:flex-end;margin-bottom:7px;}
+    .header-right{display:flex;align-items:center;gap:16px;}
+    .live-badge{display:flex;align-items:center;gap:8px;border:1px solid var(--black5);padding:4px 14px;background:var(--black3);}
+    .live-dot{width:7px;height:7px;border-radius:50%;background:var(--white);box-shadow:0 0 10px var(--white);animation:pulse 2s infinite;}
+    .live-text{font-size:10px;letter-spacing:3px;color:var(--white3);}
+    .header-sub{font-size:9px;letter-spacing:3px;color:var(--white4);}
+
+    /* ══ UPLOAD ZONE ══ */
+    .upload-section{padding:20px 32px 0;}
+    .upload-zone{
+      border:2px dashed var(--black5); padding:22px 32px;
+      display:flex; align-items:center; justify-content:space-between;
+      cursor:pointer; background:var(--black3); transition:all .25s;
+      position:relative; overflow:hidden;
     }
-    .logo-petro {
-      font-family:'Bebas Neue',sans-serif; font-size:38px;
-      color: var(--white); letter-spacing:3px; line-height:1;
-      text-shadow: 0 0 40px rgba(255,255,255,0.2);
+    .upload-zone:hover,.upload-zone.drag-over{border-color:var(--white3);background:var(--black4);}
+    .upload-zone input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+    .upload-left{display:flex;align-items:center;gap:16px;}
+    .upload-icon{font-size:28px;line-height:1;}
+    .upload-title{color:var(--white2);font-size:11px;letter-spacing:3px;margin-bottom:4px;}
+    .upload-sub{color:var(--white4);font-size:9px;letter-spacing:2px;}
+    .upload-right{display:flex;gap:10px;align-items:center;}
+    .btn{
+      font-family:'Courier Prime',monospace; font-size:10px; letter-spacing:2px;
+      padding:8px 18px; cursor:pointer; border:1px solid var(--white5);
+      background:transparent; color:var(--white3); transition:all .2s;
     }
-    .logo-ser {
-      font-family:'Bebas Neue',sans-serif; font-size:38px;
-      background: linear-gradient(135deg,#888 0%,#fff 25%,#bbb 50%,#fff 75%,#999 100%);
-      background-size:200% auto;
-      -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
-      animation: shimmer 4s linear infinite;
-      letter-spacing:3px; line-height:1;
+    .btn:hover{background:var(--white);color:var(--black);border-color:var(--white);}
+    .btn-white{background:var(--white);color:var(--black);border-color:var(--white);}
+    .btn-white:hover{background:var(--black);color:var(--white);}
+
+    /* ══ STATUS BAR ══ */
+    .status-bar{
+      margin:0 32px; padding:8px 14px;
+      font-size:9px; letter-spacing:2px; display:none;
+      align-items:center; gap:10px;
     }
-    .logo-by {
-      font-size:8px; color:var(--white4); margin-left:10px;
-      letter-spacing:2px; align-self:flex-end; margin-bottom:7px;
+    .status-bar.show{display:flex;}
+    .status-bar.ok{background:#0a1a0a;border:1px solid #1a3a1a;color:#5db88a;}
+    .status-bar.err{background:#1a0a0a;border:1px solid #3a1a1a;color:#e06c6c;}
+    .status-bar.loading{background:var(--black3);border:1px solid var(--black5);color:var(--white4);}
+    .spinner{width:10px;height:10px;border:1px solid var(--white5);border-top-color:var(--white3);border-radius:50%;animation:spin .8s linear infinite;display:inline-block;}
+
+    /* ══ WELL INFO PANEL ══ */
+    .well-info-bar{
+      margin:0 32px; padding:14px 18px;
+      background:var(--black3); border:1px solid var(--black5);
+      border-top:2px solid var(--white);
+      display:none; flex-wrap:wrap; gap:24px;
     }
-    .header-right { display:flex; align-items:center; gap:20px; }
-    .live-badge {
-      display:flex; align-items:center; gap:8px;
-      border:1px solid var(--black5); padding:4px 14px;
-      background:var(--black3);
-    }
-    .live-dot {
-      width:7px; height:7px; border-radius:50%;
-      background:var(--white); box-shadow:0 0 10px var(--white);
-      animation:pulse 2s infinite;
-    }
-    .live-text  { font-size:10px; letter-spacing:3px; color:var(--white3); }
-    .header-sub { font-size:9px; letter-spacing:3px; color:var(--white4); }
+    .well-info-bar.show{display:flex;}
+    .wi-item{display:flex;flex-direction:column;gap:3px;}
+    .wi-label{color:var(--white4);font-size:8px;letter-spacing:3px;}
+    .wi-value{color:var(--white2);font-size:11px;letter-spacing:1px;}
+    .wi-value.big{font-family:'Anton',sans-serif;font-size:18px;letter-spacing:2px;color:var(--white);}
 
     /* ══ MAIN ══ */
-    main { padding:28px 32px; display:flex; flex-direction:column; gap:24px; animation:fadeIn .7s .15s ease both; }
+    main{padding:20px 32px;display:flex;flex-direction:column;gap:20px;animation:fadeIn .7s .15s ease both;}
 
     /* ══ WELL HEADER ══ */
-    .well-header {
-      display:grid; grid-template-columns:auto 1fr auto;
-      gap:32px; border-bottom:1px solid var(--black5); padding-bottom:24px; align-items:center;
-    }
-    .well-name-block { border-left:4px solid var(--white); padding-left:16px; }
-    .well-name-label { color:var(--white4); font-size:9px; letter-spacing:4px; margin-bottom:4px; }
-    .well-name { font-family:'Anton',sans-serif; color:var(--white); font-size:32px; letter-spacing:5px; }
-    .well-field { color:var(--white4); font-size:10px; margin-top:4px; letter-spacing:1px; }
-    .well-meta { display:flex; flex-direction:column; gap:8px; }
-    .well-meta-row { display:flex; gap:16px; align-items:baseline; }
-    .well-meta-key { color:var(--white4); font-size:9px; letter-spacing:2px; min-width:110px; }
-    .well-meta-val { color:var(--white2); font-size:11px; }
-    .badges { display:flex; gap:6px; flex-wrap:wrap; flex-direction:column; align-items:flex-end; }
-    .badge {
-      font-size:9px; padding:3px 10px; letter-spacing:2px;
-      font-family:'Courier Prime',monospace;
-      border:1px solid var(--black5); color:var(--white3); background:var(--black3);
-    }
+    .well-header{display:grid;grid-template-columns:auto 1fr auto;gap:32px;border-bottom:1px solid var(--black5);padding-bottom:20px;align-items:center;}
+    .well-name-block{border-left:4px solid var(--white);padding-left:16px;}
+    .well-name-label{color:var(--white4);font-size:9px;letter-spacing:4px;margin-bottom:4px;}
+    .well-name{font-family:'Anton',sans-serif;color:var(--white);font-size:30px;letter-spacing:5px;}
+    .well-field{color:var(--white4);font-size:10px;margin-top:4px;letter-spacing:1px;}
+    .well-meta{display:flex;flex-direction:column;gap:7px;}
+    .well-meta-row{display:flex;gap:16px;align-items:baseline;}
+    .well-meta-key{color:var(--white4);font-size:9px;letter-spacing:2px;min-width:110px;}
+    .well-meta-val{color:var(--white2);font-size:11px;}
+    .badges{display:flex;gap:6px;flex-wrap:wrap;flex-direction:column;align-items:flex-end;}
+    .badge{font-size:9px;padding:3px 10px;letter-spacing:2px;font-family:'Courier Prime',monospace;border:1px solid var(--black5);color:var(--white3);background:var(--black3);}
 
     /* ══ STATS ══ */
-    .stats { display:flex; gap:2px; }
-    .stat-card {
-      background:var(--black3); border-top:3px solid var(--white);
-      padding:14px 18px; flex:1; min-width:110px;
-      transition:background .2s; position:relative; overflow:hidden;
-    }
-    .stat-card::before {
-      content:''; position:absolute; inset:0;
-      background:repeating-linear-gradient(-45deg,transparent,transparent 8px,rgba(255,255,255,0.012) 8px,rgba(255,255,255,0.012) 16px);
-      pointer-events:none;
-    }
-    .stat-card:hover { background:var(--black4); }
-    .stat-label { color:var(--white4); font-size:9px; letter-spacing:3px; margin-bottom:6px; }
-    .stat-value { font-family:'Anton',sans-serif; font-size:26px; color:var(--white); letter-spacing:2px; }
-    .stat-unit  { color:var(--white4); font-size:9px; letter-spacing:1px; margin-top:2px; }
+    .stats{display:flex;gap:2px;}
+    .stat-card{background:var(--black3);border-top:3px solid var(--white);padding:12px 16px;flex:1;min-width:100px;transition:background .2s;position:relative;overflow:hidden;}
+    .stat-card::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(-45deg,transparent,transparent 8px,rgba(255,255,255,.012) 8px,rgba(255,255,255,.012) 16px);pointer-events:none;}
+    .stat-card:hover{background:var(--black4);}
+    .stat-label{color:var(--white4);font-size:8px;letter-spacing:3px;margin-bottom:5px;}
+    .stat-value{font-family:'Anton',sans-serif;font-size:22px;color:var(--white);letter-spacing:2px;}
+    .stat-unit{color:var(--white4);font-size:8px;letter-spacing:1px;margin-top:2px;}
 
     /* ══ LOG VIEWER ══ */
-    .log-viewer { display:flex; gap:2px; }
-    .tracks-wrapper { flex:1; border:1px solid var(--black5); border-top:2px solid var(--white); overflow:hidden; }
-
-    .track-headers {
-      display:flex; background:var(--black3);
-      border-bottom:1px solid var(--black5);
-      position:sticky; top:64px; z-index:10;
-    }
-    .th {
-      border-right:1px solid var(--black5); padding:6px 4px;
-      text-align:center; min-height:58px;
-      display:flex; flex-direction:column; justify-content:center; gap:2px;
-    }
-    .th-title { font-size:11px; font-weight:700; letter-spacing:2px; color:var(--white2); }
-    .th-unit  { font-size:9px; color:var(--white4); }
-    .th-range { display:flex; justify-content:space-between; font-size:8px; color:var(--black5); margin-top:2px; padding:0 4px; }
-
-    .tracks-scroll { overflow-y:auto; max-height:500px; position:relative; cursor:crosshair; }
-    .tracks-inner  { display:flex; position:relative; }
-    .track-col     { position:relative; overflow:hidden; }
-    .track-col-depth { width:50px; border-right:1px solid var(--black5); background:var(--black3); }
-    .track-col-lith  { width:40px; border-right:1px solid var(--black5); }
-    .track-col-log   { flex:1; border-right:1px solid var(--black5); min-width:80px; }
-    .track-col-last  { flex:1; min-width:80px; position:relative; }
-    .hover-line {
-      position:absolute; left:0; width:100%; height:1px;
-      background:rgba(255,255,255,0.7); pointer-events:none; z-index:20; display:none;
-    }
-    .zone-band { position:absolute; left:0; width:100%; pointer-events:none; }
+    .log-viewer{display:flex;gap:2px;}
+    .tracks-wrapper{flex:1;border:1px solid var(--black5);border-top:2px solid var(--white);overflow:hidden;}
+    .track-headers{display:flex;background:var(--black3);border-bottom:1px solid var(--black5);position:sticky;top:64px;z-index:10;}
+    .th{border-right:1px solid var(--black5);padding:6px 4px;text-align:center;min-height:58px;display:flex;flex-direction:column;justify-content:center;gap:2px;}
+    .th-title{font-size:10px;font-weight:700;letter-spacing:2px;color:var(--white2);}
+    .th-unit{font-size:8px;color:var(--white4);}
+    .th-range{display:flex;justify-content:space-between;font-size:7px;color:var(--black5);margin-top:2px;padding:0 3px;}
+    .tracks-scroll{overflow-y:auto;max-height:520px;position:relative;cursor:crosshair;}
+    .tracks-inner{display:flex;position:relative;}
+    .track-col{position:relative;overflow:hidden;}
+    .track-col-depth{width:50px;border-right:1px solid var(--black5);background:var(--black3);}
+    .track-col-lith{width:30px;border-right:1px solid var(--black5);}
+    .track-col-log{flex:1;border-right:1px solid var(--black5);min-width:60px;}
+    .track-col-last{flex:1;min-width:60px;position:relative;}
+    .hover-line{position:absolute;left:0;width:100%;height:1px;background:rgba(255,255,255,.65);pointer-events:none;z-index:20;display:none;}
+    .zone-band{position:absolute;left:0;width:100%;pointer-events:none;}
 
     /* ══ SIDE PANEL ══ */
-    .side-panel { width:210px; display:flex; flex-direction:column; gap:2px; }
-    .panel-box {
-      border:1px solid var(--black5); border-top:2px solid var(--white);
-      background:var(--black3); padding:14px;
-    }
-    .panel-title { color:var(--white4); font-size:9px; letter-spacing:3px; margin-bottom:12px; }
-    .readout-depth {
-      font-family:'Anton',sans-serif; color:var(--white);
-      font-size:20px; letter-spacing:3px; margin-bottom:10px;
-    }
-    .readout-row {
-      display:flex; justify-content:space-between; align-items:baseline;
-      margin-bottom:5px; border-bottom:1px solid var(--black5); padding-bottom:4px;
-    }
-    .readout-key  { color:var(--white4); font-size:9px; letter-spacing:1px; }
-    .readout-val  { font-size:12px; font-weight:700; }
-    .readout-unit { color:var(--white4); font-size:8px; }
-    .readout-lith {
-      font-size:9px; letter-spacing:3px; text-transform:uppercase;
-      margin-top:8px; padding-top:6px; border-top:1px solid var(--black5);
-    }
-    .readout-hint { color:var(--white5); font-size:10px; line-height:1.7; }
+    .side-panel{width:200px;display:flex;flex-direction:column;gap:2px;}
+    .panel-box{border:1px solid var(--black5);border-top:2px solid var(--white);background:var(--black3);padding:12px;}
+    .panel-title{color:var(--white4);font-size:8px;letter-spacing:3px;margin-bottom:10px;}
+    .readout-depth{font-family:'Anton',sans-serif;color:var(--white);font-size:18px;letter-spacing:3px;margin-bottom:8px;}
+    .readout-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;border-bottom:1px solid var(--black5);padding-bottom:3px;}
+    .readout-key{color:var(--white4);font-size:9px;letter-spacing:1px;}
+    .readout-val{font-size:11px;font-weight:700;}
+    .readout-unit{color:var(--white4);font-size:8px;}
+    .readout-lith{font-size:9px;letter-spacing:3px;text-transform:uppercase;margin-top:6px;padding-top:5px;border-top:1px solid var(--black5);}
+    .readout-hint{color:var(--white5);font-size:10px;line-height:1.7;}
+    .zone-btn{border:1px solid var(--black5);padding:8px 10px;margin-bottom:2px;cursor:pointer;transition:all .2s;background:transparent;width:100%;text-align:left;font-family:'Courier Prime',monospace;}
+    .zone-btn:hover{background:var(--black4);}
+    .zone-name{font-family:'Anton',sans-serif;font-size:12px;letter-spacing:2px;margin-bottom:2px;}
+    .zone-range{color:var(--white4);font-size:9px;letter-spacing:1px;}
+    .zone-detail{margin-top:7px;display:none;}
+    .zone-detail.open{display:flex;flex-direction:column;gap:3px;}
+    .zone-detail-row{color:var(--white4);font-size:9px;display:flex;justify-content:space-between;border-bottom:1px solid var(--black5);padding-bottom:3px;}
+    .zone-detail-val{color:var(--white2);}
+    .lith-key{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+    .lith-sw{width:16px;height:10px;}
+    .lith-name{color:var(--white3);font-size:9px;letter-spacing:1px;}
+    .missing-tag{font-size:8px;color:var(--white5);letter-spacing:1px;padding:2px 6px;border:1px solid var(--black5);margin-top:4px;display:inline-block;}
 
-    .zone-btn {
-      border:1px solid var(--black5); padding:10px 12px; margin-bottom:2px;
-      cursor:pointer; transition:all .2s; background:transparent; width:100%; text-align:left;
-      font-family:'Courier Prime',monospace;
-    }
-    .zone-btn:hover { background:var(--black4); }
-    .zone-name  { font-family:'Anton',sans-serif; font-size:13px; letter-spacing:2px; margin-bottom:3px; }
-    .zone-range { color:var(--white4); font-size:9px; letter-spacing:1px; }
-    .zone-detail { margin-top:8px; display:none; }
-    .zone-detail.open { display:flex; flex-direction:column; gap:4px; }
-    .zone-detail-row {
-      color:var(--white4); font-size:9px; display:flex;
-      justify-content:space-between; border-bottom:1px solid var(--black5); padding-bottom:3px;
-    }
-    .zone-detail-val { color:var(--white2); }
-    .lith-key  { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
-    .lith-sw   { width:18px; height:10px; }
-    .lith-name { color:var(--white3); font-size:9px; letter-spacing:1px; }
+    /* ══ EXPORT BTN ══ */
+    .export-bar{display:flex;justify-content:flex-end;gap:8px;}
 
     /* ══ FOOTER ══ */
-    footer {
-      border-top:2px solid var(--white); padding-top:14px; margin-top:4px;
-      display:flex; justify-content:space-between; align-items:center;
-      color:var(--white4); font-size:9px; letter-spacing:2px;
-    }
-    .footer-logo { display:flex; align-items:baseline; }
-    .footer-petro { font-family:'Bebas Neue',sans-serif; font-size:16px; color:var(--white3); letter-spacing:2px; }
-    .footer-ser   {
-      font-family:'Bebas Neue',sans-serif; font-size:16px; letter-spacing:2px;
-      background:linear-gradient(135deg,#888,#fff,#888);
-      -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
-    }
+    footer{border-top:2px solid var(--white);padding-top:12px;margin-top:4px;display:flex;justify-content:space-between;align-items:center;color:var(--white4);font-size:9px;letter-spacing:2px;}
+    .footer-logo{display:flex;align-items:baseline;}
+    .footer-petro{font-family:'Bebas Neue',sans-serif;font-size:15px;color:var(--white3);letter-spacing:2px;}
+    .footer-ser{font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:2px;background:linear-gradient(135deg,#888,#fff,#888);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+
+    /* ══ NO CURVE BADGE ══ */
+    .no-curve{display:flex;align-items:center;justify-content:center;height:100%;color:var(--black5);font-size:8px;letter-spacing:1px;writing-mode:vertical-rl;text-orientation:mixed;padding:8px 0;}
   </style>
 </head>
 <body>
 
 <header>
-    <!-- LAS Upload Zone -->
-<div id="uploadZone" style="
-border: 2px dashed #333; margin: 0 32px 0 32px;
-padding: 20px; text-align: center; cursor: pointer;
-background: #0a0a0a; transition: border-color .2s;">
-<input type="file" id="lasFile" accept=".las,.LAS" style="display:none"/>
-<div style="color:#555; font-size:11px; letter-spacing:3px">
-  DROP YOUR LAS FILE HERE · OR CLICK TO BROWSE
-</div>
-<div style="color:#333; font-size:9px; margin-top:6px; letter-spacing:2px">
-  LAS 2.0 FORMAT · YOUR DATA NEVER LEAVES YOUR BROWSER
-</div>
-</div>
   <div class="logo-block">
     <span class="logo-petro">Petro</span>
     <span class="logo-ser">SER</span>
@@ -243,63 +184,100 @@ background: #0a0a0a; transition: border-color .2s;">
   <div class="header-right">
     <div class="live-badge">
       <span class="live-dot"></span>
-      <span class="live-text">LIVE · WELL LOG ANALYSIS</span>
+      <span class="live-text">WELL LOG ANALYSIS</span>
     </div>
-    <span class="header-sub">PETROLEUM GEOLOGY PORTFOLIO</span>
+    <span class="header-sub">OPEN SOURCE · FREE TOOL</span>
   </div>
 </header>
 
-<main>
+<!-- Upload Zone -->
+<div class="upload-section">
+  <div class="upload-zone" id="uploadZone">
+    <input type="file" id="lasFile" accept=".las,.LAS"/>
+    <div class="upload-left">
+      <div class="upload-icon">⛏️</div>
+      <div>
+        <div class="upload-title">UPLOAD YOUR LAS FILE</div>
+        <div class="upload-sub">LAS 2.0 FORMAT · DRAG & DROP OR CLICK · DATA NEVER LEAVES YOUR BROWSER</div>
+      </div>
+    </div>
+    <div class="upload-right">
+      <button class="btn" onclick="loadDemo(event)">LOAD DEMO WELL</button>
+      <button class="btn btn-white">BROWSE FILE</button>
+    </div>
+  </div>
+</div>
 
-  <div class="well-header">
+<!-- Status bar -->
+<div class="status-bar" id="statusBar"></div>
+
+<!-- Well info bar (shown after upload) -->
+<div class="well-info-bar" id="wellInfoBar"></div>
+
+<main id="mainContent">
+
+  <!-- Well header -->
+  <div class="well-header" id="wellHeader">
     <div class="well-name-block">
       <div class="well-name-label">WELL NAME</div>
-      <div class="well-name">SOUHIL-1</div>
-      <div class="well-field">Hassi Messaoud Formation · Algeria</div>
+      <div class="well-name" id="wellNameEl">SOUHIL-1</div>
+      <div class="well-field" id="wellFieldEl">Hassi Messaoud Formation · Algeria</div>
     </div>
     <div class="well-meta">
-      <div class="well-meta-row"><span class="well-meta-key">LOCATION</span><span class="well-meta-val">32°54'N, 6°04'E</span></div>
-      <div class="well-meta-row"><span class="well-meta-key">TOTAL DEPTH</span><span class="well-meta-val">3450 m MD</span></div>
-      <div class="well-meta-row"><span class="well-meta-key">KB ELEVATION</span><span class="well-meta-val">218 m</span></div>
+      <div class="well-meta-row"><span class="well-meta-key">LOCATION</span><span class="well-meta-val" id="wellLocEl">32°54'N, 6°04'E</span></div>
+      <div class="well-meta-row"><span class="well-meta-key">DEPTH RANGE</span><span class="well-meta-val" id="wellDepthRangeEl">2800 – 3400 m</span></div>
+      <div class="well-meta-row"><span class="well-meta-key">STEP</span><span class="well-meta-val" id="wellStepEl">2.0 m</span></div>
     </div>
-    <div class="badges">
-      <span class="badge">SANDSTONE RES.</span>
-      <span class="badge">HC SHOWS</span>
+    <div class="badges" id="wellBadges">
+      <span class="badge">DEMO WELL</span>
       <span class="badge">TRIASSIC</span>
     </div>
   </div>
 
-  <div class="stats">
-    <div class="stat-card"><div class="stat-label">NET PAY</div><div class="stat-value">87</div><div class="stat-unit">METERS</div></div>
-    <div class="stat-card"><div class="stat-label">AVG POROSITY</div><div class="stat-value">16.4</div><div class="stat-unit">PERCENT</div></div>
-    <div class="stat-card"><div class="stat-label">AVG Sw</div><div class="stat-value">0.26</div><div class="stat-unit">FRACTION</div></div>
-    <div class="stat-card"><div class="stat-label">PERM (EST.)</div><div class="stat-value">≈45</div><div class="stat-unit">MILLIDARCY</div></div>
-    <div class="stat-card"><div class="stat-label">GR CUTOFF</div><div class="stat-value">45</div><div class="stat-unit">API UNITS</div></div>
+  <!-- Stats -->
+  <div class="stats" id="statsRow">
+    <div class="stat-card"><div class="stat-label">DEPTH RANGE</div><div class="stat-value" id="sc-range">600</div><div class="stat-unit">METERS</div></div>
+    <div class="stat-card"><div class="stat-label">DATA POINTS</div><div class="stat-value" id="sc-points">301</div><div class="stat-unit">SAMPLES</div></div>
+    <div class="stat-card"><div class="stat-label">AVG GR</div><div class="stat-value" id="sc-gr">—</div><div class="stat-unit">API</div></div>
+    <div class="stat-card"><div class="stat-label">AVG RHOB</div><div class="stat-value" id="sc-rhob">—</div><div class="stat-unit">g/cc</div></div>
+    <div class="stat-card"><div class="stat-label">CURVES LOADED</div><div class="stat-value" id="sc-curves">5</div><div class="stat-unit">TRACKS</div></div>
+    <div class="stat-card"><div class="stat-label">ZONES DETECTED</div><div class="stat-value" id="sc-zones">2</div><div class="stat-unit">RESERVOIR</div></div>
   </div>
 
+  <!-- Export bar -->
+  <div class="export-bar">
+    <button class="btn" onclick="exportPNG()">⬇ EXPORT AS PNG</button>
+  </div>
+
+  <!-- Log viewer -->
   <div class="log-viewer">
-    <div class="tracks-wrapper">
-      <div class="track-headers">
-        <div class="th" style="width:50px;min-width:50px"><span class="th-title" style="font-size:9px">DEPTH<br>m MD</span></div>
-        <div class="th" style="width:40px;min-width:40px"><span class="th-title">LITH</span></div>
-        <div class="th" style="flex:1;min-width:80px"><span class="th-title">GR</span><span class="th-unit">API</span><div class="th-range"><span>0</span><span>150</span></div></div>
-        <div class="th" style="flex:1;min-width:80px"><span class="th-title">RHOB</span><span class="th-unit">g/cc</span><div class="th-range"><span>2.0</span><span>2.8</span></div></div>
-        <div class="th" style="flex:1;min-width:80px"><span class="th-title">NPHI</span><span class="th-unit">v/v</span><div class="th-range"><span>0.5</span><span>0.0</span></div></div>
-        <div class="th" style="flex:1;min-width:80px"><span class="th-title">RT</span><span class="th-unit">Ω·m</span><div class="th-range"><span>0.2</span><span>200</span></div></div>
-        <div class="th" style="flex:1;min-width:80px;border-right:none"><span class="th-title">Sw</span><span class="th-unit">frac</span><div class="th-range"><span>0</span><span>1</span></div></div>
+    <div class="tracks-wrapper" id="tracksWrapper">
+      <div class="track-headers" id="trackHeaders">
+        <div class="th" style="width:50px;min-width:50px"><span class="th-title" style="font-size:8px">DEPTH<br>m</span></div>
+        <div class="th" style="width:30px;min-width:30px"><span class="th-title" style="font-size:9px">LTH</span></div>
+        <div class="th" style="flex:1;min-width:60px" id="th-gr"><span class="th-title">GR</span><span class="th-unit">API</span><div class="th-range"><span>0</span><span>150</span></div></div>
+        <div class="th" style="flex:1;min-width:60px" id="th-rhob"><span class="th-title">RHOB</span><span class="th-unit">g/cc</span><div class="th-range"><span>2.0</span><span>2.8</span></div></div>
+        <div class="th" style="flex:1;min-width:60px" id="th-nphi"><span class="th-title">NPHI</span><span class="th-unit">v/v</span><div class="th-range"><span>0.5</span><span>0.0</span></div></div>
+        <div class="th" style="flex:1;min-width:60px" id="th-rt"><span class="th-title">RT</span><span class="th-unit">Ω·m</span><div class="th-range"><span>0.2</span><span>200</span></div></div>
+        <div class="th" style="flex:1;min-width:60px" id="th-dt"><span class="th-title">DT</span><span class="th-unit">μs/ft</span><div class="th-range"><span>40</span><span>140</span></div></div>
+        <div class="th" style="flex:1;min-width:60px" id="th-cali"><span class="th-title">CALI</span><span class="th-unit">in</span><div class="th-range"><span>6</span><span>16</span></div></div>
+        <div class="th" style="flex:1;min-width:60px;border-right:none" id="th-sw"><span class="th-title">Sw</span><span class="th-unit">frac</span><div class="th-range"><span>0</span><span>1</span></div></div>
       </div>
       <div class="tracks-scroll" id="tracksScroll">
-        <div class="tracks-inner">
+        <div class="tracks-inner" id="tracksInner">
           <div class="track-col track-col-depth"><canvas id="cvDepth" width="50"></canvas></div>
-          <div class="track-col track-col-lith"><canvas id="cvLith" width="40"></canvas></div>
-          <div class="track-col track-col-log"><canvas id="cvGR" width="100"></canvas></div>
-          <div class="track-col track-col-log"><canvas id="cvRHOB" width="100"></canvas></div>
-          <div class="track-col track-col-log"><canvas id="cvNPHI" width="100"></canvas></div>
-          <div class="track-col track-col-log"><canvas id="cvRT" width="100"></canvas></div>
-          <div class="track-col track-col-last">
-            <canvas id="cvSW" width="100"></canvas>
+          <div class="track-col track-col-lith"><canvas id="cvLith" width="30"></canvas></div>
+          <div class="track-col track-col-log" id="col-gr"><canvas id="cvGR" width="80"></canvas></div>
+          <div class="track-col track-col-log" id="col-rhob"><canvas id="cvRHOB" width="80"></canvas></div>
+          <div class="track-col track-col-log" id="col-nphi"><canvas id="cvNPHI" width="80"></canvas></div>
+          <div class="track-col track-col-log" id="col-rt"><canvas id="cvRT" width="80"></canvas></div>
+          <div class="track-col track-col-log" id="col-dt"><canvas id="cvDT" width="80"></canvas></div>
+          <div class="track-col track-col-log" id="col-cali"><canvas id="cvCALI" width="80"></canvas></div>
+          <div class="track-col track-col-last" id="col-sw">
+            <canvas id="cvSW" width="80"></canvas>
             <div class="zone-band" id="zoneA"></div>
             <div class="zone-band" id="zoneB"></div>
+            <div class="zone-band" id="zoneC"></div>
           </div>
           <div class="hover-line" id="hoverLine"></div>
         </div>
@@ -309,169 +287,572 @@ background: #0a0a0a; transition: border-color .2s;">
     <div class="side-panel">
       <div class="panel-box">
         <div class="panel-title">DEPTH READOUT</div>
-        <div id="readout"><div class="readout-hint">Hover over<br>log tracks<br>to inspect values</div></div>
+        <div id="readout"><div class="readout-hint">Hover over<br>tracks to<br>inspect values</div></div>
       </div>
       <div class="panel-box">
         <div class="panel-title">RESERVOIR ZONES</div>
-        <button class="zone-btn" id="zoneABtn" onclick="toggleZone('A')">
-          <div class="zone-name" style="color:#fff">ZONE A</div>
-          <div class="zone-range">3050 – 3180 m</div>
-          <div class="zone-detail" id="zoneADetail">
-            <div class="zone-detail-row"><span>Sw</span><span class="zone-detail-val">0.22</span></div>
-            <div class="zone-detail-row"><span>Porosity</span><span class="zone-detail-val">18%</span></div>
-            <div class="zone-detail-row"><span>Net Pay</span><span class="zone-detail-val">130 m</span></div>
-          </div>
-        </button>
-        <button class="zone-btn" id="zoneBBtn" onclick="toggleZone('B')">
-          <div class="zone-name" style="color:#aaa">ZONE B</div>
-          <div class="zone-range">3240 – 3320 m</div>
-          <div class="zone-detail" id="zoneBDetail">
-            <div class="zone-detail-row"><span>Sw</span><span class="zone-detail-val">0.31</span></div>
-            <div class="zone-detail-row"><span>Porosity</span><span class="zone-detail-val">14%</span></div>
-            <div class="zone-detail-row"><span>Net Pay</span><span class="zone-detail-val">80 m</span></div>
-          </div>
-        </button>
+        <div id="zonesPanel"><div style="color:var(--white5);font-size:9px">Auto-detected<br>after data loads</div></div>
       </div>
       <div class="panel-box">
         <div class="panel-title">LITHOLOGY KEY</div>
         <div class="lith-key"><div class="lith-sw" style="background:#ddd"></div><span class="lith-name">Sandstone</span></div>
         <div class="lith-key"><div class="lith-sw" style="background:#444"></div><span class="lith-name">Shale</span></div>
+        <div class="lith-key"><div class="lith-sw" style="background:#888"></div><span class="lith-name">Unknown</span></div>
+      </div>
+      <div class="panel-box">
+        <div class="panel-title">MISSING CURVES</div>
+        <div id="missingPanel"><div style="color:var(--white5);font-size:9px">None</div></div>
       </div>
     </div>
   </div>
 
   <footer>
     <div class="footer-logo"><span class="footer-petro">Petro</span><span class="footer-ser">SER</span></div>
-    <span>SYNTHETIC DATA · EDUCATIONAL PURPOSE</span>
+    <span>OPEN SOURCE · FREE TOOL · petroser.web.app</span>
     <span>BY SERHOUDJI © 2026</span>
   </footer>
 
 </main>
 
 <script>
-const DEPTH_START=2800, DEPTH_END=3400, DEPTH_STEP=2;
-const logs=[];
-for(let depth=DEPTH_START;depth<=DEPTH_END;depth+=DEPTH_STEP){
-  const t=(depth-DEPTH_START)/(DEPTH_END-DEPTH_START);
-  const lith=depth<2950?'shale':depth<3100?'sandstone':depth<3200?'shale':'sandstone';
-  const gr  =lith==='shale'?85+Math.sin(t*12)*18+Math.random()*12:22+Math.sin(t*8)*10+Math.random()*8;
-  const rhob=lith==='shale'?2.55+Math.sin(t*9)*0.08+Math.random()*0.04:2.25+Math.sin(t*6)*0.12+Math.random()*0.05;
-  const nphi=lith==='shale'?0.32+Math.sin(t*10)*0.06+Math.random()*0.03:0.18+Math.sin(t*7)*0.05+Math.random()*0.02;
-  const rt  =(lith==='sandstone'&&depth>3050&&depth<3180)?45+Math.sin(t*15)*30+Math.random()*20:4+Math.sin(t*11)*2+Math.random()*1.5;
-  const sw  =rt>20?Math.max(0.15,0.9/Math.sqrt(rt/5)):1.0;
-  logs.push({depth,gr,rhob,nphi,rt,sw,lith});
+// ══════════════════════════════════════════════
+//  GLOBAL STATE
+// ══════════════════════════════════════════════
+let currentLogs = [];
+let currentMeta = {};
+let detectedZones = [];
+
+const CURVE_ALIASES = {
+  GR:   ['GR','GAMMA','GAM','GR_EDTC','GRC','GR1'],
+  RHOB: ['RHOB','RHOZ','DEN','DENS','DENSITY','RHOB_EDTC'],
+  NPHI: ['NPHI','NEUT','TNPH','CNCF','NPH','NPHI_EDTC'],
+  RT:   ['RT','ILD','LLD','RDEEP','RESD','M2RX','AT90','HDRS','RT_HRLT'],
+  SW:   ['SW','SWT','SWE','SWIR'],
+  DT:   ['DT','DTC','AC','DTHF','DT4P','DT_EDTC','DTCO'],
+  CALI: ['CALI','CAL','CALX','CALY','HCAL'],
+};
+
+const CURVE_CONFIG = {
+  GR:   {min:0,   max:150, color:'#ffffff', fill:true,  log:false, unit:'API'},
+  RHOB: {min:2.0, max:2.8, color:'#bbbbbb', fill:false, log:false, unit:'g/cc'},
+  NPHI: {min:0.5, max:0.0, color:'#777777', fill:false, log:false, unit:'v/v'},
+  RT:   {min:0.2, max:200, color:'#dddddd', fill:false, log:true,  unit:'Ω·m'},
+  DT:   {min:40,  max:140, color:'#999999', fill:false, log:false, unit:'μs/ft'},
+  CALI: {min:6,   max:16,  color:'#aaaaaa', fill:false, log:false, unit:'in'},
+  SW:   {min:0,   max:1,   color:'#eeeeee', fill:true,  log:false, unit:'frac'},
+};
+
+// ══════════════════════════════════════════════
+//  LAS PARSER
+// ══════════════════════════════════════════════
+function parseLAS(text) {
+  const lines = text.replace(/\r\n/g,'\n').replace(/\r/g,'\n').split('\n');
+  const meta  = {WELL:'UNKNOWN',FLD:'',LOC:'',STRT:null,STOP:null,STEP:null,NULL:-999.25};
+  const curves = [];
+  let section  = '';
+  let dataLines = [];
+
+  for (let i=0; i<lines.length; i++) {
+    const raw = lines[i];
+    const line = raw.trim();
+    if (!line || line.startsWith('#')) continue;
+
+    if (line.startsWith('~W')) { section='W'; continue; }
+    if (line.startsWith('~C')) { section='C'; continue; }
+    if (line.startsWith('~A')) { section='A'; continue; }
+    if (line.startsWith('~')) { section='OTHER'; continue; }
+
+    if (section === 'W') {
+      const m = line.match(/^([A-Z_0-9]+)\s*\.\S*\s+([^:]+):/i);
+      if (m) {
+        const key = m[1].toUpperCase().trim();
+        const val = m[2].trim();
+        if (key==='WELL') meta.WELL=val||'UNKNOWN';
+        if (key==='FLD')  meta.FLD=val;
+        if (key==='LOC')  meta.LOC=val;
+        if (key==='STRT') meta.STRT=parseFloat(val);
+        if (key==='STOP') meta.STOP=parseFloat(val);
+        if (key==='STEP') meta.STEP=parseFloat(val);
+        if (key==='NULL') meta.NULL=parseFloat(val);
+      }
+    }
+    if (section === 'C') {
+      const m = line.match(/^([A-Z_0-9]+)\s*\.\S*\s+/i);
+      if (m) curves.push(m[1].toUpperCase().trim());
+    }
+    if (section === 'A') {
+      const nums = line.trim().split(/\s+/).map(Number);
+      if (nums.length > 0 && !isNaN(nums[0])) dataLines.push(nums);
+    }
+  }
+
+  if (curves.length === 0 || dataLines.length === 0) return null;
+
+  // Build column arrays
+  const colData = {};
+  curves.forEach((c,i) => { colData[c] = []; });
+  dataLines.forEach(row => {
+    curves.forEach((c,i) => {
+      const v = row[i];
+      colData[c].push((v === meta.NULL || isNaN(v)) ? null : v);
+    });
+  });
+
+  const depthCol = curves[0];
+  const depths   = colData[depthCol];
+
+  // Map to standard curve names
+  const mapped = {};
+  Object.entries(CURVE_ALIASES).forEach(([std, aliases]) => {
+    for (const alias of aliases) {
+      if (colData[alias] !== undefined) { mapped[std] = colData[alias]; break; }
+    }
+  });
+
+  // Build log array
+  const logs = [];
+  for (let i=0; i<depths.length; i++) {
+    if (depths[i] === null) continue;
+    const row = { depth: depths[i] };
+    Object.entries(mapped).forEach(([std, arr]) => {
+      row[std.toLowerCase()] = arr[i];
+    });
+    // Compute Sw from RT if not present
+    if (row.sw === undefined || row.sw === null) {
+      if (row.rt !== null && row.rt !== undefined && row.rt > 0) {
+        row.sw = Math.min(1, Math.max(0.05, 0.9 / Math.sqrt(row.rt / 5)));
+      }
+    }
+    // Lithology from GR
+    if (row.gr !== null && row.gr !== undefined) {
+      row.lith = row.gr > 65 ? 'shale' : 'sandstone';
+    } else {
+      row.lith = 'unknown';
+    }
+    logs.push(row);
+  }
+
+  // Missing curves
+  const missing = Object.keys(CURVE_ALIASES).filter(std => mapped[std] === undefined && std !== 'SW');
+
+  return { meta, curves, logs, missing, mapped };
 }
 
-const H=logs.length*2, PX=window.devicePixelRatio||1;
+// ══════════════════════════════════════════════
+//  AUTO-DETECT RESERVOIR ZONES
+// ══════════════════════════════════════════════
+function detectZones(logs) {
+  const zones = [];
+  let inZone = false, zoneStart = null, zoneIdx = 0;
+  const labels = ['A','B','C','D','E'];
 
-function initCanvas(id,w){
-  const cv=document.getElementById(id);
-  cv.width=w*PX; cv.height=H*PX;
-  cv.style.width=w+'px'; cv.style.height=H+'px';
+  logs.forEach((d, i) => {
+    const isSand = d.lith === 'sandstone';
+    const highRt  = d.rt !== null && d.rt !== undefined && d.rt > 15;
+    const isRes   = isSand && highRt;
+
+    if (isRes && !inZone) { inZone=true; zoneStart=d.depth; }
+    if (!isRes && inZone) {
+      const thickness = d.depth - zoneStart;
+      if (thickness > 4 && zoneIdx < labels.length) {
+        const zLogs   = logs.slice(logs.findIndex(x=>x.depth===zoneStart), i);
+        const avgSw   = avg(zLogs.map(x=>x.sw).filter(x=>x!==null&&x!==undefined));
+        const avgNphi = avg(zLogs.map(x=>x.nphi).filter(x=>x!==null&&x!==undefined));
+        zones.push({
+          name: 'ZONE '+labels[zoneIdx++],
+          top: zoneStart, base: d.depth,
+          sw: avgSw ? avgSw.toFixed(2) : '—',
+          porosity: avgNphi ? (avgNphi*100).toFixed(1)+'%' : '—',
+          net: thickness.toFixed(0)+' m',
+        });
+      }
+      inZone=false;
+    }
+  });
+  return zones;
+}
+
+function avg(arr) {
+  if (!arr.length) return null;
+  return arr.reduce((a,b)=>a+b,0)/arr.length;
+}
+
+// ══════════════════════════════════════════════
+//  DEMO DATA GENERATOR
+// ══════════════════════════════════════════════
+function generateDemo() {
+  const logs = [];
+  for (let depth=2800; depth<=3400; depth+=2) {
+    const t=(depth-2800)/600;
+    const lith=depth<2950?'shale':depth<3100?'sandstone':depth<3200?'shale':'sandstone';
+    const gr  =lith==='shale'?85+Math.sin(t*12)*18+Math.random()*12:22+Math.sin(t*8)*10+Math.random()*8;
+    const rhob=lith==='shale'?2.55+Math.sin(t*9)*.08+Math.random()*.04:2.25+Math.sin(t*6)*.12+Math.random()*.05;
+    const nphi=lith==='shale'?.32+Math.sin(t*10)*.06+Math.random()*.03:.18+Math.sin(t*7)*.05+Math.random()*.02;
+    const rt  =(lith==='sandstone'&&depth>3050&&depth<3180)?45+Math.sin(t*15)*30+Math.random()*20:4+Math.sin(t*11)*2+Math.random()*1.5;
+    const sw  =rt>20?Math.max(0.15,0.9/Math.sqrt(rt/5)):1.0;
+    const dt  =lith==='shale'?95+Math.sin(t*8)*8+Math.random()*5:68+Math.sin(t*7)*6+Math.random()*4;
+    const cali=8.5+Math.sin(t*14)*.8+Math.random()*.3;
+    logs.push({depth,gr,rhob,nphi,rt,sw,dt,cali,lith});
+  }
+  return {
+    meta:{WELL:'SOUHIL-1',FLD:'Hassi Messaoud Formation',LOC:'32°54\'N, 6°04\'E',STRT:2800,STOP:3400,STEP:2},
+    logs,
+    missing:[],
+    mapped:{GR:true,RHOB:true,NPHI:true,RT:true,SW:true,DT:true,CALI:true},
+  };
+}
+
+// ══════════════════════════════════════════════
+//  RENDER ENGINE
+// ══════════════════════════════════════════════
+const PX = window.devicePixelRatio || 1;
+
+function initCanvas(id, w, h) {
+  const cv = document.getElementById(id);
+  if (!cv) return null;
+  cv.width=w*PX; cv.height=h*PX;
+  cv.style.width=w+'px'; cv.style.height=h+'px';
   const ctx=cv.getContext('2d'); ctx.scale(PX,PX); return ctx;
 }
+
 function norm(v,mn,mx){return Math.min(1,Math.max(0,(v-mn)/(mx-mn)));}
 function normLog(v,mn,mx){return norm(Math.log10(Math.max(0.001,v)),Math.log10(mn),Math.log10(mx));}
 
-// Depth
-(function(){
-  const ctx=initCanvas('cvDepth',50);
-  ctx.fillStyle='#111'; ctx.fillRect(0,0,50,H);
-  for(let d=DEPTH_START;d<=DEPTH_END;d+=50){
-    const y=(d-DEPTH_START)/DEPTH_STEP*2;
-    ctx.strokeStyle='#2a2a2a'; ctx.lineWidth=1;
-    ctx.beginPath(); ctx.moveTo(38,y); ctx.lineTo(50,y); ctx.stroke();
-    ctx.fillStyle='#555'; ctx.font='8px "Courier Prime",monospace';
-    ctx.textAlign='right'; ctx.fillText(d,36,y+3);
-  }
-})();
+function renderAll(logs) {
+  const W=80, H=logs.length*2;
 
-// Lithology — white=sandstone, dark=shale (Bianconeri)
-(function(){
-  const ctx=initCanvas('cvLith',40);
-  logs.forEach((d,i)=>{
-    ctx.fillStyle=d.lith==='sandstone'?'rgba(220,220,220,0.9)':'rgba(50,50,50,0.95)';
-    ctx.fillRect(0,i*2,40,2.5);
-  });
-})();
+  // ── Depth
+  (function(){
+    const ctx=initCanvas('cvDepth',50,H); if(!ctx)return;
+    ctx.fillStyle='#111'; ctx.fillRect(0,0,50,H);
+    const step = logs.length > 500 ? 100 : 50;
+    const dMin=logs[0].depth, dMax=logs[logs.length-1].depth;
+    for(let d=Math.ceil(dMin/step)*step; d<=dMax; d+=step){
+      const y=(d-dMin)/(dMax-dMin)*H;
+      ctx.strokeStyle='#2a2a2a'; ctx.lineWidth=1;
+      ctx.beginPath(); ctx.moveTo(38,y); ctx.lineTo(50,y); ctx.stroke();
+      ctx.fillStyle='#555'; ctx.font='8px "Courier Prime",monospace';
+      ctx.textAlign='right'; ctx.fillText(d,36,y+3);
+    }
+  })();
 
-// Curves — white/grey tones only
-function drawCurve(id,w,acc,mn,mx,color,fill,logScale){
-  const ctx=initCanvas(id,w);
-  const pts=logs.map((d,i)=>{
-    const v=acc(d);
-    const x=(logScale?normLog(v,mn,mx):norm(v,mn,mx))*w;
-    return[x,i*2];
-  });
-  if(fill){
+  // ── Lithology
+  (function(){
+    const ctx=initCanvas('cvLith',30,H); if(!ctx)return;
+    logs.forEach((d,i)=>{
+      ctx.fillStyle=d.lith==='sandstone'?'rgba(220,220,220,.9)':d.lith==='shale'?'rgba(50,50,50,.95)':'rgba(120,120,120,.6)';
+      ctx.fillRect(0,i*2,30,2.5);
+    });
+  })();
+
+  // ── Curves
+  const curves = [
+    {id:'cvGR',   key:'gr',   cfg:CURVE_CONFIG.GR},
+    {id:'cvRHOB', key:'rhob', cfg:CURVE_CONFIG.RHOB},
+    {id:'cvNPHI', key:'nphi', cfg:CURVE_CONFIG.NPHI},
+    {id:'cvRT',   key:'rt',   cfg:CURVE_CONFIG.RT},
+    {id:'cvDT',   key:'dt',   cfg:CURVE_CONFIG.DT},
+    {id:'cvCALI', key:'cali', cfg:CURVE_CONFIG.CALI},
+    {id:'cvSW',   key:'sw',   cfg:CURVE_CONFIG.SW},
+  ];
+
+  curves.forEach(({id,key,cfg})=>{
+    const ctx=initCanvas(id,W,H); if(!ctx)return;
+    const pts=logs.map((d,i)=>{
+      const v=d[key];
+      if(v===null||v===undefined) return null;
+      const x=(cfg.log?normLog(v,cfg.min,cfg.max):norm(v,cfg.min,cfg.max))*W;
+      return[x,i*2];
+    });
+    const valid=pts.filter(Boolean);
+    if(valid.length===0){
+      // show "N/A" label
+      ctx.fillStyle='#222'; ctx.fillRect(0,0,W,H);
+      ctx.fillStyle='#333'; ctx.font='8px "Courier Prime",monospace';
+      ctx.textAlign='center';
+      for(let y=20;y<H;y+=60) ctx.fillText('N/A',W/2,y);
+      return;
+    }
+    if(cfg.fill){
+      ctx.beginPath(); ctx.moveTo(0,0);
+      pts.forEach(p=>p?ctx.lineTo(p[0],p[1]):null);
+      ctx.lineTo(0,H); ctx.closePath();
+      ctx.fillStyle='rgba(255,255,255,0.06)'; ctx.fill();
+    }
     ctx.beginPath();
-    ctx.moveTo(0,0);
-    pts.forEach(([x,y])=>ctx.lineTo(x,y));
-    ctx.lineTo(0,H); ctx.closePath();
-    ctx.fillStyle='rgba(255,255,255,0.06)'; ctx.fill();
+    let started=false;
+    pts.forEach(p=>{
+      if(!p){started=false;return;}
+      if(!started){ctx.moveTo(p[0],p[1]);started=true;}
+      else ctx.lineTo(p[0],p[1]);
+    });
+    ctx.strokeStyle=cfg.color; ctx.lineWidth=1.3; ctx.stroke();
+  });
+
+  // ── Zone bands
+  detectedZones.forEach((z,i)=>{
+    const dMin=logs[0].depth;
+    const dMax=logs[logs.length-1].depth;
+    const el=document.getElementById(['zoneA','zoneB','zoneC'][i]);
+    if(!el)return;
+    const topY=(z.top-dMin)/(dMax-dMin)*H;
+    const baseY=(z.base-dMin)/(dMax-dMin)*H;
+    el.style.top=topY+'px'; el.style.height=(baseY-topY)+'px';
+    el.style.background='rgba(255,255,255,0.06)';
+    el.style.borderTop='1px solid rgba(255,255,255,0.3)';
+    el.style.borderBottom='1px solid rgba(255,255,255,0.3)';
+  });
+  // hide unused
+  ['zoneA','zoneB','zoneC'].forEach((id,i)=>{
+    if(i>=detectedZones.length){
+      const el=document.getElementById(id);
+      if(el){el.style.height='0';el.style.border='none';}
+    }
+  });
+}
+
+// ══════════════════════════════════════════════
+//  UI UPDATES
+// ══════════════════════════════════════════════
+function updateUI(result, sourceName) {
+  const {meta, logs, missing, mapped} = result;
+  currentLogs = logs;
+  currentMeta = meta;
+
+  // Detect zones
+  detectedZones = detectZones(logs);
+
+  // Well header
+  document.getElementById('wellNameEl').textContent = meta.WELL || 'UNKNOWN';
+  document.getElementById('wellFieldEl').textContent = meta.FLD || '—';
+  document.getElementById('wellLocEl').textContent   = meta.LOC || '—';
+  const d0=logs[0].depth, dN=logs[logs.length-1].depth;
+  document.getElementById('wellDepthRangeEl').textContent = d0.toFixed(0)+' – '+dN.toFixed(0)+' m';
+  document.getElementById('wellStepEl').textContent = (meta.STEP||'—')+' m';
+
+  // Badges
+  const badgesEl=document.getElementById('wellBadges');
+  badgesEl.innerHTML='';
+  if(sourceName) badgesEl.innerHTML+=`<span class="badge">${sourceName.toUpperCase().replace('.LAS','')}</span>`;
+  if(mapped.GR)   badgesEl.innerHTML+=`<span class="badge">GR ✓</span>`;
+  if(mapped.RHOB) badgesEl.innerHTML+=`<span class="badge">RHOB ✓</span>`;
+
+  // Stats
+  const grVals   = logs.map(d=>d.gr).filter(v=>v!==null&&v!==undefined);
+  const rhobVals = logs.map(d=>d.rhob).filter(v=>v!==null&&v!==undefined);
+  document.getElementById('sc-range').textContent  = (dN-d0).toFixed(0);
+  document.getElementById('sc-points').textContent = logs.length;
+  document.getElementById('sc-gr').textContent     = grVals.length   ? avg(grVals).toFixed(0)   : '—';
+  document.getElementById('sc-rhob').textContent   = rhobVals.length ? avg(rhobVals).toFixed(2) : '—';
+  document.getElementById('sc-curves').textContent = Object.keys(mapped).length;
+  document.getElementById('sc-zones').textContent  = detectedZones.length;
+
+  // Well info bar
+  const wib=document.getElementById('wellInfoBar');
+  wib.innerHTML=`
+    <div class="wi-item"><div class="wi-label">WELL</div><div class="wi-value big">${meta.WELL||'—'}</div></div>
+    <div class="wi-item"><div class="wi-label">FIELD</div><div class="wi-value">${meta.FLD||'—'}</div></div>
+    <div class="wi-item"><div class="wi-label">LOCATION</div><div class="wi-value">${meta.LOC||'—'}</div></div>
+    <div class="wi-item"><div class="wi-label">DEPTH RANGE</div><div class="wi-value">${d0.toFixed(0)} – ${dN.toFixed(0)} m</div></div>
+    <div class="wi-item"><div class="wi-label">STEP</div><div class="wi-value">${meta.STEP||'—'} m</div></div>
+    <div class="wi-item"><div class="wi-label">SAMPLES</div><div class="wi-value">${logs.length}</div></div>
+  `;
+  wib.classList.add('show');
+
+  // Zones panel
+  const zp=document.getElementById('zonesPanel');
+  if(detectedZones.length===0){
+    zp.innerHTML='<div style="color:var(--white5);font-size:9px">No reservoir zones<br>detected (check RT curve)</div>';
+  } else {
+    zp.innerHTML=detectedZones.map((z,i)=>`
+      <button class="zone-btn" id="zb${i}" onclick="toggleZonePanel(${i})">
+        <div class="zone-name" style="color:#fff">${z.name}</div>
+        <div class="zone-range">${parseFloat(z.top).toFixed(0)} – ${parseFloat(z.base).toFixed(0)} m</div>
+        <div class="zone-detail" id="zd${i}">
+          <div class="zone-detail-row"><span>Sw</span><span class="zone-detail-val">${z.sw}</span></div>
+          <div class="zone-detail-row"><span>Porosity</span><span class="zone-detail-val">${z.porosity}</span></div>
+          <div class="zone-detail-row"><span>Net</span><span class="zone-detail-val">${z.net}</span></div>
+        </div>
+      </button>`).join('');
   }
-  ctx.beginPath();
-  pts.forEach(([x,y],i)=>i===0?ctx.moveTo(x,y):ctx.lineTo(x,y));
-  ctx.strokeStyle=color; ctx.lineWidth=1.3; ctx.stroke();
+
+  // Missing curves
+  const mp=document.getElementById('missingPanel');
+  if(missing.length===0){
+    mp.innerHTML='<div style="color:#3a5a3a;font-size:9px;letter-spacing:1px">✓ All curves found</div>';
+  } else {
+    mp.innerHTML=missing.map(c=>`<span class="missing-tag">⚠ ${c} NOT FOUND</span><br/>`).join('');
+  }
+
+  // Render
+  renderAll(logs);
+  setupHover(logs);
 }
 
-// Each curve: distinct white/grey shade so they're distinguishable
-drawCurve('cvGR',  100,d=>d.gr,  0,  150,'#ffffff',true, false); // pure white
-drawCurve('cvRHOB',100,d=>d.rhob,2.0,2.8,'#bbbbbb',false,false); // light grey
-drawCurve('cvNPHI',100,d=>d.nphi,0.5,0.0,'#777777',false,false); // mid grey
-drawCurve('cvRT',  100,d=>d.rt,  0.2,200,'#dddddd',false,true);  // near-white
-drawCurve('cvSW',  100,d=>d.sw,  0,  1,  '#eeeeee',true, false); // off-white fill
+// ══════════════════════════════════════════════
+//  HOVER READOUT
+// ══════════════════════════════════════════════
+function setupHover(logs) {
+  const scroll=document.getElementById('tracksScroll');
+  const hline=document.getElementById('hoverLine');
+  const ro=document.getElementById('readout');
+  const dMin=logs[0].depth, dMax=logs[logs.length-1].depth;
+  const H=logs.length*2;
 
-// Zone bands
-function setZone(id,top,base,op){
-  const el=document.getElementById(id);
-  const topY=(top-DEPTH_START)/DEPTH_STEP*2;
-  el.style.top=topY+'px';
-  el.style.height=((base-top)/DEPTH_STEP*2)+'px';
-  el.style.background=`rgba(255,255,255,${op})`;
-  el.style.borderTop='1px solid rgba(255,255,255,0.35)';
-  el.style.borderBottom='1px solid rgba(255,255,255,0.35)';
+  // Remove old listeners by cloning
+  const newScroll=scroll.cloneNode(true);
+  scroll.parentNode.replaceChild(newScroll,scroll);
+
+  // Re-get after clone
+  const sc=document.getElementById('tracksScroll');
+  const hl=document.getElementById('hoverLine');
+
+  sc.addEventListener('mousemove',e=>{
+    const rect=sc.getBoundingClientRect();
+    const relY=e.clientY-rect.top+sc.scrollTop;
+    const depth=dMin+(relY/H)*(dMax-dMin);
+    const clamped=Math.min(dMax,Math.max(dMin,depth));
+    hl.style.top=relY+'px'; hl.style.display='block';
+
+    const idx=Math.round((clamped-dMin)/(dMax-dMin)*(logs.length-1));
+    const log=logs[Math.min(idx,logs.length-1)];
+    if(!log)return;
+
+    const lithColor=log.lith==='sandstone'?'#ddd':log.lith==='shale'?'#666':'#999';
+    const rows=[
+      ['GR',  log.gr,  1,'API',  '#ffffff'],
+      ['RHOB',log.rhob,3,'g/cc', '#bbbbbb'],
+      ['NPHI',log.nphi,3,'v/v',  '#777777'],
+      ['RT',  log.rt,  2,'Ω·m',  '#dddddd'],
+      ['DT',  log.dt,  1,'μs/ft','#999999'],
+      ['CALI',log.cali,2,'in',   '#aaaaaa'],
+      ['Sw',  log.sw,  3,'',     '#eeeeee'],
+    ].filter(([,v])=>v!==null&&v!==undefined);
+
+    ro.innerHTML=`
+      <div class="readout-depth">${log.depth.toFixed(1)} m</div>
+      ${rows.map(([k,v,dp,u,c])=>`
+        <div class="readout-row">
+          <span class="readout-key">${k}</span>
+          <span class="readout-val" style="color:${c}">${v.toFixed(dp)} <span class="readout-unit">${u}</span></span>
+        </div>`).join('')}
+      <div class="readout-lith" style="color:${lithColor}">${log.lith.toUpperCase()}</div>`;
+  });
+  sc.addEventListener('mouseleave',()=>{
+    hl.style.display='none';
+    ro.innerHTML='<div class="readout-hint">Hover over<br>tracks to<br>inspect values</div>';
+  });
 }
-setZone('zoneA',3050,3180,0.07);
-setZone('zoneB',3240,3320,0.04);
 
-// Hover readout
-const scroll=document.getElementById('tracksScroll');
-const hline=document.getElementById('hoverLine');
-const ro=document.getElementById('readout');
+// ══════════════════════════════════════════════
+//  FILE UPLOAD
+// ══════════════════════════════════════════════
+function showStatus(msg, type) {
+  const sb=document.getElementById('statusBar');
+  sb.className='status-bar show '+type;
+  sb.innerHTML=(type==='loading'?'<span class="spinner"></span>':'')+msg;
+}
+function hideStatus(){ document.getElementById('statusBar').className='status-bar'; }
 
-const CC={GR:'#ffffff',RHOB:'#bbbbbb',NPHI:'#777777',RT:'#dddddd',Sw:'#eeeeee'};
-
-scroll.addEventListener('mousemove',e=>{
-  const rect=scroll.getBoundingClientRect();
-  const relY=e.clientY-rect.top+scroll.scrollTop;
-  const depth=Math.min(DEPTH_END,Math.max(DEPTH_START,Math.round(DEPTH_START+relY/2)));
-  hline.style.top=relY+'px'; hline.style.display='block';
-  const log=logs.find(d=>Math.abs(d.depth-depth)<3);
-  if(!log) return;
-  ro.innerHTML=`
-    <div class="readout-depth">${log.depth} m</div>
-    ${[['GR',log.gr.toFixed(1),'API',CC.GR],['RHOB',log.rhob.toFixed(3),'g/cc',CC.RHOB],
-       ['NPHI',log.nphi.toFixed(3),'v/v',CC.NPHI],['RT',log.rt.toFixed(2),'Ω·m',CC.RT],
-       ['Sw',log.sw.toFixed(3),'',CC.Sw]].map(([k,v,u,c])=>
-      `<div class="readout-row"><span class="readout-key">${k}</span>
-       <span class="readout-val" style="color:${c}">${v} <span class="readout-unit">${u}</span></span></div>`
-    ).join('')}
-    <div class="readout-lith" style="color:${log.lith==='sandstone'?'#ddd':'#666'}">${log.lith.toUpperCase()}</div>`;
-});
-scroll.addEventListener('mouseleave',()=>{
-  hline.style.display='none';
-  ro.innerHTML='<div class="readout-hint">Hover over<br>log tracks<br>to inspect values</div>';
+document.getElementById('lasFile').addEventListener('change', function(e){
+  const file=e.target.files[0]; if(!file)return;
+  processFile(file);
 });
 
-// Zone toggle
-function toggleZone(z){
-  const det=document.getElementById('zone'+z+'Detail');
-  const btn=document.getElementById('zone'+z+'Btn');
+const uz=document.getElementById('uploadZone');
+uz.addEventListener('dragover',e=>{e.preventDefault();uz.classList.add('drag-over');});
+uz.addEventListener('dragleave',()=>uz.classList.remove('drag-over'));
+uz.addEventListener('drop',e=>{
+  e.preventDefault(); uz.classList.remove('drag-over');
+  const file=e.dataTransfer.files[0];
+  if(file) processFile(file);
+});
+
+function processFile(file) {
+  if(!file.name.toLowerCase().endsWith('.las')){
+    showStatus('⚠ Invalid file type — please upload a .LAS file','err'); return;
+  }
+  showStatus('Parsing LAS file: '+file.name,'loading');
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      const result=parseLAS(e.target.result);
+      if(!result||result.logs.length===0){
+        showStatus('⚠ Could not parse LAS file — check format is LAS 2.0','err'); return;
+      }
+      showStatus('✓ Loaded '+result.logs.length+' samples from '+file.name+' · '+Object.keys(result.mapped).length+' curves detected','ok');
+      updateUI(result, file.name);
+    } catch(err){
+      showStatus('⚠ Parse error: '+err.message,'err');
+    }
+  };
+  reader.readAsText(file);
+}
+
+// ══════════════════════════════════════════════
+//  DEMO LOADER
+// ══════════════════════════════════════════════
+function loadDemo(e) {
+  e.stopPropagation();
+  showStatus('✓ Demo well loaded — SOUHIL-1 · Hassi Messaoud Formation','ok');
+  updateUI(generateDemo(), 'DEMO');
+}
+
+// ══════════════════════════════════════════════
+//  ZONE PANEL TOGGLE
+// ══════════════════════════════════════════════
+function toggleZonePanel(i) {
+  const det=document.getElementById('zd'+i);
+  const btn=document.getElementById('zb'+i);
   const open=det.classList.toggle('open');
   btn.style.borderColor=open?'rgba(255,255,255,0.35)':'#2a2a2a';
   btn.style.background =open?'rgba(255,255,255,0.04)':'transparent';
 }
+
+// ══════════════════════════════════════════════
+//  EXPORT PNG
+// ══════════════════════════════════════════════
+function exportPNG() {
+  if(currentLogs.length===0){alert('Load a well first.');return;}
+  const wrapper=document.getElementById('tracksWrapper');
+  const w=wrapper.scrollWidth, h=wrapper.scrollHeight+100;
+  const exportCanvas=document.createElement('canvas');
+  exportCanvas.width=w*PX; exportCanvas.height=h*PX;
+  const ctx=exportCanvas.getContext('2d');
+  ctx.scale(PX,PX);
+  ctx.fillStyle='#000'; ctx.fillRect(0,0,w,h);
+
+  // Header text
+  ctx.fillStyle='#fff';
+  ctx.font='bold 16px "Courier Prime",monospace';
+  ctx.fillText('PetroSER — '+( currentMeta.WELL||'Well')+'  |  by SERHOUDJI  |  petroser.web.app', 16, 30);
+  ctx.fillStyle='#555';
+  ctx.font='10px "Courier Prime",monospace';
+  ctx.fillText('Depth: '+(currentLogs[0]?.depth||'').toFixed(0)+' – '+(currentLogs[currentLogs.length-1]?.depth||'').toFixed(0)+' m  |  '+currentLogs.length+' samples  |  Exported '+new Date().toISOString().slice(0,10), 16, 48);
+
+  // Draw all canvases
+  const canvases=['cvDepth','cvLith','cvGR','cvRHOB','cvNPHI','cvRT','cvDT','cvCALI','cvSW'];
+  let xOffset=0;
+  canvases.forEach(id=>{
+    const cv=document.getElementById(id);
+    if(!cv)return;
+    ctx.drawImage(cv, xOffset*PX, 60*PX, cv.width, cv.height, xOffset, 60, cv.width/PX, cv.height/PX);
+    xOffset+=cv.width/PX;
+  });
+
+  const link=document.createElement('a');
+  link.download='PetroSER_'+( currentMeta.WELL||'well')+'_export.png';
+  link.href=exportCanvas.toDataURL('image/png');
+  link.click();
+}
+
+// ══════════════════════════════════════════════
+//  BOOT — load demo on start
+// ══════════════════════════════════════════════
+window.addEventListener('load',()=>{
+  showStatus('✓ Demo well loaded — SOUHIL-1 · Hassi Messaoud Formation · Upload your own LAS file above','ok');
+  updateUI(generateDemo(),'DEMO');
+});
 </script>
 </body>
 </html>
