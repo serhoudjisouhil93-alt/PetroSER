@@ -1,7 +1,22 @@
-# Flask Web App Starter
+# 🛢️ PetroSER
+### Open Source Well Log Visualization Tool
+**By SERHOUDJI**
 
-A Flask starter template as per [these docs](https://flask.palletsprojects.com/en/3.0.x/quickstart/#a-minimal-application).
+PetroSER is a free, browser-based well log analysis tool for petroleum
+geologists. Upload your LAS file and instantly visualize GR, RHOB, NPHI,
+RT and Sw curves with reservoir zone detection.
 
-## Getting Started
+## Features
+- 📂 LAS file upload & parsing (runs 100% in your browser)
+- 📊 Interactive well log tracks with hover readout
+- 🔍 Automatic reservoir zone detection
+- 🖤 Bianconeri dark theme
 
-Previews should run automatically when starting a workspace.
+## Live Demo
+👉 https://petroser.web.app
+
+## Tech Stack
+Python · Flask · HTML5 Canvas · Vanilla JS
+
+## Contributing
+Pull requests welcome! Open an issue to discuss features.
