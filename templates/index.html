@@ -1,177 +1,230 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>PetroSER — Well Log Analysis</title>
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Courier+Prime:wght@400;700&family=Anton&display=swap" rel="stylesheet"/>
-  <style>
-    :root {
-      --black:#000; --black2:#0a0a0a; --black3:#111; --black4:#1a1a1a;
-      --black5:#2a2a2a; --white:#fff; --white2:#e8e8e8; --white3:#aaa;
-      --white4:#555; --white5:#333;
-    }
-    *{margin:0;padding:0;box-sizing:border-box;}
-    html{scroll-behavior:smooth;}
-    body{
-      background:var(--black); color:var(--white2);
-      font-family:'Courier Prime',monospace; min-height:100vh; overflow-x:hidden;
-      background-image:repeating-linear-gradient(-55deg,transparent 0,transparent 20px,rgba(255,255,255,.013) 20px,rgba(255,255,255,.013) 40px);
-    }
-    ::-webkit-scrollbar{width:4px;}
-    ::-webkit-scrollbar-track{background:var(--black);}
-    ::-webkit-scrollbar-thumb{background:var(--black5);border-radius:2px;}
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PetroSER 1.5 — Ultra Well Analysis</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Courier+Prime:wght@400;700&family=Anton&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --black:#000;--black2:#0a0a0a;--black3:#111;--black4:#1a1a1a;--black5:#2a2a2a;
+  --white:#fff;--white2:#e8e8e8;--white3:#aaa;--white4:#555;--white5:#333;
+  --gold:#c9a84c;--gold2:#e8c86a;--gold3:#8a6a20;--gold4:#3a2a08;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--black);color:var(--white2);
+  font-family:'Courier Prime',monospace;min-height:100vh;overflow-x:hidden;
+  background-image:repeating-linear-gradient(-55deg,transparent 0,transparent 20px,rgba(255,255,255,.01) 20px,rgba(255,255,255,.01) 40px);
+}
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:var(--black);}
+::-webkit-scrollbar-thumb{background:var(--black5);border-radius:2px;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.2}}
+@keyframes shimmer{0%{background-position:200% center}100%{background-position:-200% center}}
+@keyframes goldshimmer{0%{background-position:200% center}100%{background-position:-200% center}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes glowpulse{0%,100%{box-shadow:0 0 8px rgba(201,168,76,.3)}50%{box-shadow:0 0 20px rgba(201,168,76,.6)}}
 
-    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.2}}
-    @keyframes shimmer{0%{background-position:200% center}100%{background-position:-200% center}}
-    @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-    @keyframes spin{to{transform:rotate(360deg)}}
+/* ══ HEADER ══ */
+header{
+  border-bottom:2px solid var(--white);padding:0 28px;
+  display:flex;align-items:stretch;justify-content:space-between;
+  background:var(--black);position:sticky;top:0;z-index:200;
+  min-height:60px;animation:fadeIn .5s ease both;
+}
+.logo-block{display:flex;align-items:center;border-right:2px solid var(--white);padding-right:20px;margin-right:20px;gap:0;}
+.logo-petro{font-family:'Bebas Neue',sans-serif;font-size:36px;color:var(--white);letter-spacing:3px;line-height:1;text-shadow:0 0 30px rgba(255,255,255,.15);}
+.logo-ser{font-family:'Bebas Neue',sans-serif;font-size:36px;background:linear-gradient(135deg,#888 0%,#fff 25%,#bbb 50%,#fff 75%,#999 100%);background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:shimmer 4s linear infinite;letter-spacing:3px;line-height:1;}
+.logo-version{
+  font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:2px;margin-left:8px;align-self:flex-end;margin-bottom:8px;
+  background:linear-gradient(135deg,var(--gold3),var(--gold2),var(--gold3));background-size:200% auto;
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  animation:goldshimmer 3s linear infinite;
+}
+.logo-by{font-size:8px;color:var(--white4);margin-left:6px;letter-spacing:2px;align-self:flex-end;margin-bottom:8px;}
+.header-right{display:flex;align-items:center;gap:14px;}
+.live-badge{display:flex;align-items:center;gap:7px;border:1px solid var(--gold3);padding:4px 12px;background:var(--gold4);}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold);animation:pulse 2s infinite;}
+.live-text{font-size:9px;letter-spacing:3px;color:var(--gold);}
+.version-badge{font-size:9px;letter-spacing:2px;color:var(--gold3);border:1px solid var(--gold4);padding:3px 10px;}
+.header-sub{font-size:9px;letter-spacing:3px;color:var(--white4);}
 
-    /* ══ HEADER ══ */
-    header{
-      border-bottom:2px solid var(--white); padding:0 32px;
-      display:flex; align-items:stretch; justify-content:space-between;
-      background:var(--black); position:sticky; top:0; z-index:100;
-      animation:fadeIn .5s ease both; min-height:64px;
-    }
-    .logo-block{display:flex;align-items:center;border-right:2px solid var(--white);padding-right:24px;margin-right:24px;}
-    .logo-petro{font-family:'Bebas Neue',sans-serif;font-size:38px;color:var(--white);letter-spacing:3px;line-height:1;text-shadow:0 0 40px rgba(255,255,255,.2);}
-    .logo-ser{font-family:'Bebas Neue',sans-serif;font-size:38px;background:linear-gradient(135deg,#888 0%,#fff 25%,#bbb 50%,#fff 75%,#999 100%);background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:shimmer 4s linear infinite;letter-spacing:3px;line-height:1;}
-    .logo-by{font-size:8px;color:var(--white4);margin-left:10px;letter-spacing:2px;align-self:flex-end;margin-bottom:7px;}
-    .header-right{display:flex;align-items:center;gap:16px;}
-    .live-badge{display:flex;align-items:center;gap:8px;border:1px solid var(--black5);padding:4px 14px;background:var(--black3);}
-    .live-dot{width:7px;height:7px;border-radius:50%;background:var(--white);box-shadow:0 0 10px var(--white);animation:pulse 2s infinite;}
-    .live-text{font-size:10px;letter-spacing:3px;color:var(--white3);}
-    .header-sub{font-size:9px;letter-spacing:3px;color:var(--white4);}
+/* ══ NAV TABS ══ */
+.nav-tabs{
+  display:flex;border-bottom:1px solid var(--black5);
+  background:var(--black2);padding:0 28px;
+  position:sticky;top:60px;z-index:190;
+}
+.nav-tab{
+  font-family:'Courier Prime',monospace;font-size:10px;letter-spacing:2px;
+  padding:10px 18px;cursor:pointer;border:none;background:transparent;
+  color:var(--white4);border-bottom:2px solid transparent;margin-bottom:-1px;
+  transition:all .2s;
+}
+.nav-tab:hover{color:var(--white3);}
+.nav-tab.active{color:var(--gold);border-bottom-color:var(--gold);}
+.nav-tab .tab-icon{margin-right:6px;}
 
-    /* ══ UPLOAD ZONE ══ */
-    .upload-section{padding:20px 32px 0;}
-    .upload-zone{
-      border:2px dashed var(--black5); padding:22px 32px;
-      display:flex; align-items:center; justify-content:space-between;
-      cursor:pointer; background:var(--black3); transition:all .25s;
-      position:relative; overflow:hidden;
-    }
-    .upload-zone:hover,.upload-zone.drag-over{border-color:var(--white3);background:var(--black4);}
-    .upload-zone input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
-    .upload-left{display:flex;align-items:center;gap:16px;}
-    .upload-icon{font-size:28px;line-height:1;}
-    .upload-title{color:var(--white2);font-size:11px;letter-spacing:3px;margin-bottom:4px;}
-    .upload-sub{color:var(--white4);font-size:9px;letter-spacing:2px;}
-    .upload-right{display:flex;gap:10px;align-items:center;}
-    .btn{
-      font-family:'Courier Prime',monospace; font-size:10px; letter-spacing:2px;
-      padding:8px 18px; cursor:pointer; border:1px solid var(--white5);
-      background:transparent; color:var(--white3); transition:all .2s;
-    }
-    .btn:hover{background:var(--white);color:var(--black);border-color:var(--white);}
-    .btn-white{background:var(--white);color:var(--black);border-color:var(--white);}
-    .btn-white:hover{background:var(--black);color:var(--white);}
+/* ══ TAB PANELS ══ */
+.tab-panel{display:none;padding:20px 28px;animation:fadeIn .3s ease both;}
+.tab-panel.active{display:block;}
 
-    /* ══ STATUS BAR ══ */
-    .status-bar{
-      margin:0 32px; padding:8px 14px;
-      font-size:9px; letter-spacing:2px; display:none;
-      align-items:center; gap:10px;
-    }
-    .status-bar.show{display:flex;}
-    .status-bar.ok{background:#0a1a0a;border:1px solid #1a3a1a;color:#5db88a;}
-    .status-bar.err{background:#1a0a0a;border:1px solid #3a1a1a;color:#e06c6c;}
-    .status-bar.loading{background:var(--black3);border:1px solid var(--black5);color:var(--white4);}
-    .spinner{width:10px;height:10px;border:1px solid var(--white5);border-top-color:var(--white3);border-radius:50%;animation:spin .8s linear infinite;display:inline-block;}
+/* ══ UPLOAD ZONE ══ */
+.upload-row{display:flex;gap:8px;margin-bottom:14px;}
+.upload-box{
+  flex:1;border:1px dashed var(--black5);padding:16px 20px;
+  display:flex;align-items:center;gap:14px;cursor:pointer;
+  background:var(--black3);transition:all .25s;position:relative;overflow:hidden;
+}
+.upload-box:hover,.upload-box.drag-over{border-color:var(--gold3);background:var(--black4);}
+.upload-box.loaded{border-color:var(--gold3);border-style:solid;background:var(--gold4);}
+.upload-box input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.ub-icon{font-size:22px;line-height:1;}
+.ub-title{color:var(--white3);font-size:10px;letter-spacing:2px;margin-bottom:3px;}
+.ub-sub{color:var(--white4);font-size:8px;letter-spacing:1px;}
+.ub-name{color:var(--gold);font-size:9px;letter-spacing:1px;margin-top:3px;}
+.well-label{
+  width:28px;display:flex;align-items:center;justify-content:center;
+  font-family:'Anton',sans-serif;font-size:16px;letter-spacing:1px;
+  border:1px solid;
+}
+.well-label.w1{color:var(--white);border-color:var(--white5);background:var(--black3);}
+.well-label.w2{color:var(--gold);border-color:var(--gold3);background:var(--gold4);}
 
-    /* ══ WELL INFO PANEL ══ */
-    .well-info-bar{
-      margin:0 32px; padding:14px 18px;
-      background:var(--black3); border:1px solid var(--black5);
-      border-top:2px solid var(--white);
-      display:none; flex-wrap:wrap; gap:24px;
-    }
-    .well-info-bar.show{display:flex;}
-    .wi-item{display:flex;flex-direction:column;gap:3px;}
-    .wi-label{color:var(--white4);font-size:8px;letter-spacing:3px;}
-    .wi-value{color:var(--white2);font-size:11px;letter-spacing:1px;}
-    .wi-value.big{font-family:'Anton',sans-serif;font-size:18px;letter-spacing:2px;color:var(--white);}
+/* ══ STATUS ══ */
+.status-bar{font-size:9px;letter-spacing:2px;display:none;align-items:center;gap:10px;padding:7px 12px;margin-bottom:10px;}
+.status-bar.show{display:flex;}
+.status-bar.ok{background:#0a150a;border:1px solid #1a3a1a;color:#5db88a;}
+.status-bar.err{background:#150a0a;border:1px solid #3a1a1a;color:#e06c6c;}
+.status-bar.loading{background:var(--black3);border:1px solid var(--black5);color:var(--white4);}
+.spinner{width:10px;height:10px;border:1px solid var(--white5);border-top-color:var(--white3);border-radius:50%;animation:spin .8s linear infinite;display:inline-block;}
 
-    /* ══ MAIN ══ */
-    main{padding:20px 32px;display:flex;flex-direction:column;gap:20px;animation:fadeIn .7s .15s ease both;}
+/* ══ WELL INFO BAR ══ */
+.well-info-bar{display:none;flex-wrap:wrap;gap:20px;padding:12px 16px;background:var(--black3);border:1px solid var(--black5);border-left:3px solid var(--gold);margin-bottom:14px;}
+.well-info-bar.show{display:flex;}
+.wi-item{display:flex;flex-direction:column;gap:3px;}
+.wi-label{color:var(--white4);font-size:8px;letter-spacing:3px;}
+.wi-value{color:var(--white2);font-size:11px;}
+.wi-value.big{font-family:'Anton',sans-serif;font-size:17px;color:var(--gold);}
 
-    /* ══ WELL HEADER ══ */
-    .well-header{display:grid;grid-template-columns:auto 1fr auto;gap:32px;border-bottom:1px solid var(--black5);padding-bottom:20px;align-items:center;}
-    .well-name-block{border-left:4px solid var(--white);padding-left:16px;}
-    .well-name-label{color:var(--white4);font-size:9px;letter-spacing:4px;margin-bottom:4px;}
-    .well-name{font-family:'Anton',sans-serif;color:var(--white);font-size:30px;letter-spacing:5px;}
-    .well-field{color:var(--white4);font-size:10px;margin-top:4px;letter-spacing:1px;}
-    .well-meta{display:flex;flex-direction:column;gap:7px;}
-    .well-meta-row{display:flex;gap:16px;align-items:baseline;}
-    .well-meta-key{color:var(--white4);font-size:9px;letter-spacing:2px;min-width:110px;}
-    .well-meta-val{color:var(--white2);font-size:11px;}
-    .badges{display:flex;gap:6px;flex-wrap:wrap;flex-direction:column;align-items:flex-end;}
-    .badge{font-size:9px;padding:3px 10px;letter-spacing:2px;font-family:'Courier Prime',monospace;border:1px solid var(--black5);color:var(--white3);background:var(--black3);}
+/* ══ STATS ROW ══ */
+.stats{display:flex;gap:2px;margin-bottom:14px;}
+.stat-card{background:var(--black3);border-top:2px solid var(--gold3);padding:10px 14px;flex:1;min-width:90px;transition:background .2s;position:relative;overflow:hidden;}
+.stat-card::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(-45deg,transparent,transparent 8px,rgba(201,168,76,.03) 8px,rgba(201,168,76,.03) 16px);pointer-events:none;}
+.stat-card:hover{background:var(--black4);}
+.stat-label{color:var(--white4);font-size:8px;letter-spacing:2px;margin-bottom:4px;}
+.stat-value{font-family:'Anton',sans-serif;font-size:20px;color:var(--white);letter-spacing:1px;}
+.stat-unit{color:var(--white4);font-size:8px;margin-top:1px;}
 
-    /* ══ STATS ══ */
-    .stats{display:flex;gap:2px;}
-    .stat-card{background:var(--black3);border-top:3px solid var(--white);padding:12px 16px;flex:1;min-width:100px;transition:background .2s;position:relative;overflow:hidden;}
-    .stat-card::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(-45deg,transparent,transparent 8px,rgba(255,255,255,.012) 8px,rgba(255,255,255,.012) 16px);pointer-events:none;}
-    .stat-card:hover{background:var(--black4);}
-    .stat-label{color:var(--white4);font-size:8px;letter-spacing:3px;margin-bottom:5px;}
-    .stat-value{font-family:'Anton',sans-serif;font-size:22px;color:var(--white);letter-spacing:2px;}
-    .stat-unit{color:var(--white4);font-size:8px;letter-spacing:1px;margin-top:2px;}
+/* ══ LOG VIEWER ══ */
+.log-viewer{display:flex;gap:8px;}
+.tracks-wrapper{flex:1;border:1px solid var(--black5);border-top:2px solid var(--white);overflow:hidden;}
+.track-headers{display:flex;background:var(--black3);border-bottom:1px solid var(--black5);position:sticky;top:101px;z-index:10;}
+.th{border-right:1px solid var(--black5);padding:5px 3px;text-align:center;min-height:52px;display:flex;flex-direction:column;justify-content:center;gap:1px;}
+.th-title{font-size:10px;font-weight:700;letter-spacing:1px;color:var(--white2);}
+.th-unit{font-size:8px;color:var(--white4);}
+.th-range{display:flex;justify-content:space-between;font-size:7px;color:var(--black5);padding:0 2px;}
+.tracks-scroll{overflow-y:auto;max-height:480px;position:relative;cursor:crosshair;}
+.tracks-inner{display:flex;position:relative;}
+.track-col{position:relative;overflow:hidden;}
+.hover-line{position:absolute;left:0;width:100%;height:1px;background:rgba(201,168,76,.7);pointer-events:none;z-index:20;display:none;}
+.zone-band{position:absolute;left:0;width:100%;pointer-events:none;}
 
-    /* ══ LOG VIEWER ══ */
-    .log-viewer{display:flex;gap:2px;}
-    .tracks-wrapper{flex:1;border:1px solid var(--black5);border-top:2px solid var(--white);overflow:hidden;}
-    .track-headers{display:flex;background:var(--black3);border-bottom:1px solid var(--black5);position:sticky;top:64px;z-index:10;}
-    .th{border-right:1px solid var(--black5);padding:6px 4px;text-align:center;min-height:58px;display:flex;flex-direction:column;justify-content:center;gap:2px;}
-    .th-title{font-size:10px;font-weight:700;letter-spacing:2px;color:var(--white2);}
-    .th-unit{font-size:8px;color:var(--white4);}
-    .th-range{display:flex;justify-content:space-between;font-size:7px;color:var(--black5);margin-top:2px;padding:0 3px;}
-    .tracks-scroll{overflow-y:auto;max-height:520px;position:relative;cursor:crosshair;}
-    .tracks-inner{display:flex;position:relative;}
-    .track-col{position:relative;overflow:hidden;}
-    .track-col-depth{width:50px;border-right:1px solid var(--black5);background:var(--black3);}
-    .track-col-lith{width:30px;border-right:1px solid var(--black5);}
-    .track-col-log{flex:1;border-right:1px solid var(--black5);min-width:60px;}
-    .track-col-last{flex:1;min-width:60px;position:relative;}
-    .hover-line{position:absolute;left:0;width:100%;height:1px;background:rgba(255,255,255,.65);pointer-events:none;z-index:20;display:none;}
-    .zone-band{position:absolute;left:0;width:100%;pointer-events:none;}
+/* ══ SIDE PANEL ══ */
+.side-panel{width:190px;display:flex;flex-direction:column;gap:6px;}
+.panel-box{border:1px solid var(--black5);border-top:2px solid var(--gold3);background:var(--black3);padding:11px;}
+.panel-title{color:var(--gold3);font-size:8px;letter-spacing:3px;margin-bottom:9px;text-transform:uppercase;}
+.readout-depth{font-family:'Anton',sans-serif;color:var(--gold);font-size:17px;letter-spacing:2px;margin-bottom:7px;}
+.readout-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px;border-bottom:1px solid var(--black5);padding-bottom:3px;}
+.readout-key{color:var(--white4);font-size:8px;letter-spacing:1px;}
+.readout-val{font-size:10px;font-weight:700;}
+.readout-unit{color:var(--white4);font-size:7px;}
+.readout-lith{font-size:8px;letter-spacing:2px;text-transform:uppercase;margin-top:5px;padding-top:4px;border-top:1px solid var(--black5);}
+.readout-hint{color:var(--white5);font-size:9px;line-height:1.7;}
 
-    /* ══ SIDE PANEL ══ */
-    .side-panel{width:200px;display:flex;flex-direction:column;gap:2px;}
-    .panel-box{border:1px solid var(--black5);border-top:2px solid var(--white);background:var(--black3);padding:12px;}
-    .panel-title{color:var(--white4);font-size:8px;letter-spacing:3px;margin-bottom:10px;}
-    .readout-depth{font-family:'Anton',sans-serif;color:var(--white);font-size:18px;letter-spacing:3px;margin-bottom:8px;}
-    .readout-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;border-bottom:1px solid var(--black5);padding-bottom:3px;}
-    .readout-key{color:var(--white4);font-size:9px;letter-spacing:1px;}
-    .readout-val{font-size:11px;font-weight:700;}
-    .readout-unit{color:var(--white4);font-size:8px;}
-    .readout-lith{font-size:9px;letter-spacing:3px;text-transform:uppercase;margin-top:6px;padding-top:5px;border-top:1px solid var(--black5);}
-    .readout-hint{color:var(--white5);font-size:10px;line-height:1.7;}
-    .zone-btn{border:1px solid var(--black5);padding:8px 10px;margin-bottom:2px;cursor:pointer;transition:all .2s;background:transparent;width:100%;text-align:left;font-family:'Courier Prime',monospace;}
-    .zone-btn:hover{background:var(--black4);}
-    .zone-name{font-family:'Anton',sans-serif;font-size:12px;letter-spacing:2px;margin-bottom:2px;}
-    .zone-range{color:var(--white4);font-size:9px;letter-spacing:1px;}
-    .zone-detail{margin-top:7px;display:none;}
-    .zone-detail.open{display:flex;flex-direction:column;gap:3px;}
-    .zone-detail-row{color:var(--white4);font-size:9px;display:flex;justify-content:space-between;border-bottom:1px solid var(--black5);padding-bottom:3px;}
-    .zone-detail-val{color:var(--white2);}
-    .lith-key{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
-    .lith-sw{width:16px;height:10px;}
-    .lith-name{color:var(--white3);font-size:9px;letter-spacing:1px;}
-    .missing-tag{font-size:8px;color:var(--white5);letter-spacing:1px;padding:2px 6px;border:1px solid var(--black5);margin-top:4px;display:inline-block;}
+/* ══ FORMATION TOPS ══ */
+.tops-row{display:flex;gap:6px;margin-bottom:8px;}
+.tops-input{
+  background:var(--black4);border:1px solid var(--black5);color:var(--white2);
+  font-family:'Courier Prime',monospace;font-size:10px;padding:5px 8px;
+  letter-spacing:1px;flex:1;outline:none;
+}
+.tops-input:focus{border-color:var(--gold3);}
+.tops-input::placeholder{color:var(--white5);}
+.btn{
+  font-family:'Courier Prime',monospace;font-size:9px;letter-spacing:2px;
+  padding:6px 14px;cursor:pointer;border:1px solid var(--white5);
+  background:transparent;color:var(--white3);transition:all .2s;
+}
+.btn:hover{background:var(--white);color:var(--black);border-color:var(--white);}
+.btn-gold{border-color:var(--gold3);color:var(--gold);background:var(--gold4);}
+.btn-gold:hover{background:var(--gold);color:var(--black);border-color:var(--gold);}
+.btn-sm{padding:4px 10px;font-size:8px;}
+.tops-list{display:flex;flex-direction:column;gap:4px;max-height:160px;overflow-y:auto;}
+.top-item{
+  display:flex;align-items:center;gap:6px;padding:5px 8px;
+  background:var(--black4);border-left:2px solid;font-size:9px;
+}
+.top-item-name{flex:1;color:var(--white2);letter-spacing:1px;}
+.top-item-depth{color:var(--white3);font-size:9px;min-width:55px;}
+.top-item-del{background:none;border:none;color:var(--white5);cursor:pointer;font-size:11px;line-height:1;}
+.top-item-del:hover{color:var(--white3);}
 
-    /* ══ EXPORT BTN ══ */
-    .export-bar{display:flex;justify-content:flex-end;gap:8px;}
+/* ══ NET PAY CALCULATOR ══ */
+.cutoff-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+.cutoff-label{color:var(--white4);font-size:9px;letter-spacing:1px;min-width:55px;}
+.cutoff-input{background:var(--black4);border:1px solid var(--black5);color:var(--white2);font-family:'Courier Prime',monospace;font-size:10px;padding:4px 8px;width:70px;outline:none;}
+.cutoff-input:focus{border-color:var(--gold3);}
+.result-box{background:var(--gold4);border:1px solid var(--gold3);padding:10px 14px;margin-top:10px;}
+.result-row{display:flex;justify-content:space-between;margin-bottom:4px;font-size:9px;}
+.result-key{color:var(--gold3);letter-spacing:1px;}
+.result-val{color:var(--gold);font-family:'Anton',sans-serif;font-size:14px;letter-spacing:1px;}
 
-    /* ══ FOOTER ══ */
-    footer{border-top:2px solid var(--white);padding-top:12px;margin-top:4px;display:flex;justify-content:space-between;align-items:center;color:var(--white4);font-size:9px;letter-spacing:2px;}
-    .footer-logo{display:flex;align-items:baseline;}
-    .footer-petro{font-family:'Bebas Neue',sans-serif;font-size:15px;color:var(--white3);letter-spacing:2px;}
-    .footer-ser{font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:2px;background:linear-gradient(135deg,#888,#fff,#888);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+/* ══ ZONE BUTTONS ══ */
+.zone-btn{border:1px solid var(--black5);padding:7px 10px;margin-bottom:3px;cursor:pointer;transition:all .2s;background:transparent;width:100%;text-align:left;font-family:'Courier Prime',monospace;}
+.zone-btn:hover{background:var(--black4);}
+.zone-name{font-family:'Anton',sans-serif;font-size:11px;letter-spacing:2px;margin-bottom:2px;}
+.zone-range{color:var(--white4);font-size:8px;letter-spacing:1px;}
+.zone-detail{margin-top:6px;display:none;}
+.zone-detail.open{display:flex;flex-direction:column;gap:3px;}
+.zone-detail-row{color:var(--white4);font-size:8px;display:flex;justify-content:space-between;border-bottom:1px solid var(--black5);padding-bottom:2px;}
+.zone-detail-val{color:var(--gold);}
+.fluid-tag{font-size:8px;padding:2px 7px;letter-spacing:1px;margin-top:4px;display:inline-block;border:1px solid;}
 
-    /* ══ NO CURVE BADGE ══ */
-    .no-curve{display:flex;align-items:center;justify-content:center;height:100%;color:var(--black5);font-size:8px;letter-spacing:1px;writing-mode:vertical-rl;text-orientation:mixed;padding:8px 0;}
-  </style>
+/* ══ CROSSPLOT CANVAS ══ */
+.crossplot-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.crossplot-card{background:var(--black3);border:1px solid var(--black5);border-top:2px solid var(--gold3);padding:14px;}
+.crossplot-title{color:var(--gold);font-size:10px;letter-spacing:2px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;}
+.crossplot-sub{color:var(--white4);font-size:8px;}
+canvas.xplot{display:block;background:var(--black2);}
+
+/* ══ COMPARISON VIEW ══ */
+.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.compare-col{border:1px solid var(--black5);border-top:2px solid;overflow:hidden;}
+.compare-col.w1{border-top-color:var(--white);}
+.compare-col.w2{border-top-color:var(--gold);}
+.compare-header{padding:8px 12px;background:var(--black3);font-size:10px;letter-spacing:2px;border-bottom:1px solid var(--black5);}
+.compare-scroll{overflow-y:auto;max-height:480px;}
+
+/* ══ EXPORT BAR ══ */
+.export-bar{display:flex;justify-content:flex-end;gap:8px;margin-bottom:10px;}
+
+/* ══ FOOTER ══ */
+footer{border-top:2px solid var(--white);padding-top:12px;margin-top:16px;display:flex;justify-content:space-between;align-items:center;color:var(--white4);font-size:9px;letter-spacing:2px;}
+.footer-logo{display:flex;align-items:baseline;}
+.footer-petro{font-family:'Bebas Neue',sans-serif;font-size:14px;color:var(--white3);letter-spacing:2px;}
+.footer-ser{font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:2px;background:linear-gradient(135deg,#888,#fff,#888);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.footer-ver{font-family:'Bebas Neue',sans-serif;font-size:11px;letter-spacing:2px;background:linear-gradient(135deg,var(--gold3),var(--gold2),var(--gold3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-left:6px;}
+
+/* lith key */
+.lith-key{display:flex;align-items:center;gap:7px;margin-bottom:5px;}
+.lith-sw{width:14px;height:9px;}
+.lith-name{color:var(--white3);font-size:8px;letter-spacing:1px;}
+.missing-tag{font-size:8px;color:var(--white5);letter-spacing:1px;padding:2px 6px;border:1px solid var(--black5);margin-top:3px;display:inline-block;}
+</style>
 </head>
 <body>
 
@@ -179,119 +232,119 @@
   <div class="logo-block">
     <span class="logo-petro">Petro</span>
     <span class="logo-ser">SER</span>
+    <span class="logo-version">1.5 ULTRA</span>
     <span class="logo-by">by SERHOUDJI</span>
   </div>
   <div class="header-right">
-    <div class="live-badge">
-      <span class="live-dot"></span>
-      <span class="live-text">WELL LOG ANALYSIS</span>
-    </div>
-    <span class="header-sub">OPEN SOURCE · FREE TOOL</span>
+    <div class="live-badge"><span class="live-dot"></span><span class="live-text">WELL LOG ANALYSIS</span></div>
+    <span class="version-badge">ULTRA EDITION</span>
+    <span class="header-sub">OPEN SOURCE</span>
   </div>
 </header>
 
-<!-- Upload Zone -->
-<div class="upload-section">
-  <div class="upload-zone" id="uploadZone">
-    <input type="file" id="lasFile" accept=".las,.LAS"/>
-    <div class="upload-left">
-      <div class="upload-icon">⛏️</div>
-      <div>
-        <div class="upload-title">UPLOAD YOUR LAS FILE</div>
-        <div class="upload-sub">LAS 2.0 FORMAT · DRAG & DROP OR CLICK · DATA NEVER LEAVES YOUR BROWSER</div>
-      </div>
-    </div>
-    <div class="upload-right">
-      <button class="btn" onclick="loadDemo(event)">LOAD DEMO WELL</button>
-      <button class="btn btn-white">BROWSE FILE</button>
-    </div>
-  </div>
+<!-- Nav Tabs -->
+<div class="nav-tabs">
+  <button class="nav-tab active" onclick="switchTab('logs')"><span class="tab-icon">📊</span>LOG VIEWER</button>
+  <button class="nav-tab" onclick="switchTab('crossplots')"><span class="tab-icon">⬡</span>CROSSPLOTS</button>
+  <button class="nav-tab" onclick="switchTab('netpay')"><span class="tab-icon">⚡</span>NET PAY</button>
+  <button class="nav-tab" onclick="switchTab('tops')"><span class="tab-icon">📍</span>FORMATION TOPS</button>
+  <button class="nav-tab" onclick="switchTab('compare')"><span class="tab-icon">⚖</span>WELL COMPARE</button>
 </div>
 
-<!-- Status bar -->
-<div class="status-bar" id="statusBar"></div>
+<!-- ════════════════ TAB: LOG VIEWER ════════════════ -->
+<div class="tab-panel active" id="tab-logs">
 
-<!-- Well info bar (shown after upload) -->
-<div class="well-info-bar" id="wellInfoBar"></div>
-
-<main id="mainContent">
-
-  <!-- Well header -->
-  <div class="well-header" id="wellHeader">
-    <div class="well-name-block">
-      <div class="well-name-label">WELL NAME</div>
-      <div class="well-name" id="wellNameEl">SOUHIL-1</div>
-      <div class="well-field" id="wellFieldEl">Hassi Messaoud Formation · Algeria</div>
+  <!-- Upload row -->
+  <div class="upload-row">
+    <div class="upload-box" id="ub1">
+      <input type="file" id="lasFile1" accept=".las,.LAS"/>
+      <div class="well-label w1">W1</div>
+      <div>
+        <div class="ub-title">WELL 1 — PRIMARY</div>
+        <div class="ub-sub">DRAG & DROP OR CLICK · LAS 2.0</div>
+        <div class="ub-name" id="ub1name">No file loaded</div>
+      </div>
     </div>
-    <div class="well-meta">
-      <div class="well-meta-row"><span class="well-meta-key">LOCATION</span><span class="well-meta-val" id="wellLocEl">32°54'N, 6°04'E</span></div>
-      <div class="well-meta-row"><span class="well-meta-key">DEPTH RANGE</span><span class="well-meta-val" id="wellDepthRangeEl">2800 – 3400 m</span></div>
-      <div class="well-meta-row"><span class="well-meta-key">STEP</span><span class="well-meta-val" id="wellStepEl">2.0 m</span></div>
+    <div class="upload-box" id="ub2">
+      <input type="file" id="lasFile2" accept=".las,.LAS"/>
+      <div class="well-label w2">W2</div>
+      <div>
+        <div class="ub-title" style="color:var(--gold)">WELL 2 — COMPARE</div>
+        <div class="ub-sub">FOR WELL COMPARISON TAB</div>
+        <div class="ub-name" id="ub2name">No file loaded</div>
+      </div>
     </div>
-    <div class="badges" id="wellBadges">
-      <span class="badge">DEMO WELL</span>
-      <span class="badge">TRIASSIC</span>
-    </div>
+    <button class="btn btn-gold" style="white-space:nowrap" onclick="loadDemo()">⛏ DEMO WELL</button>
   </div>
+
+  <div class="status-bar" id="statusBar"></div>
+  <div class="well-info-bar" id="wellInfoBar"></div>
 
   <!-- Stats -->
-  <div class="stats" id="statsRow">
-    <div class="stat-card"><div class="stat-label">DEPTH RANGE</div><div class="stat-value" id="sc-range">600</div><div class="stat-unit">METERS</div></div>
-    <div class="stat-card"><div class="stat-label">DATA POINTS</div><div class="stat-value" id="sc-points">301</div><div class="stat-unit">SAMPLES</div></div>
+  <div class="stats">
+    <div class="stat-card"><div class="stat-label">DEPTH RANGE</div><div class="stat-value" id="sc-range">—</div><div class="stat-unit">METERS</div></div>
+    <div class="stat-card"><div class="stat-label">SAMPLES</div><div class="stat-value" id="sc-pts">—</div><div class="stat-unit">DATA PTS</div></div>
     <div class="stat-card"><div class="stat-label">AVG GR</div><div class="stat-value" id="sc-gr">—</div><div class="stat-unit">API</div></div>
     <div class="stat-card"><div class="stat-label">AVG RHOB</div><div class="stat-value" id="sc-rhob">—</div><div class="stat-unit">g/cc</div></div>
-    <div class="stat-card"><div class="stat-label">CURVES LOADED</div><div class="stat-value" id="sc-curves">5</div><div class="stat-unit">TRACKS</div></div>
-    <div class="stat-card"><div class="stat-label">ZONES DETECTED</div><div class="stat-value" id="sc-zones">2</div><div class="stat-unit">RESERVOIR</div></div>
+    <div class="stat-card"><div class="stat-label">NET PAY</div><div class="stat-value" id="sc-netpay">—</div><div class="stat-unit">METERS</div></div>
+    <div class="stat-card"><div class="stat-label">ZONES</div><div class="stat-value" id="sc-zones">—</div><div class="stat-unit">DETECTED</div></div>
+    <div class="stat-card"><div class="stat-label">FLUID</div><div class="stat-value" id="sc-fluid" style="font-size:14px">—</div><div class="stat-unit">CONTACT</div></div>
   </div>
 
-  <!-- Export bar -->
   <div class="export-bar">
-    <button class="btn" onclick="exportPNG()">⬇ EXPORT AS PNG</button>
+    <button class="btn btn-sm" onclick="exportPNG()">⬇ EXPORT PNG</button>
+    <button class="btn btn-sm btn-gold" onclick="exportReport()">📄 EXPORT REPORT</button>
   </div>
 
   <!-- Log viewer -->
   <div class="log-viewer">
     <div class="tracks-wrapper" id="tracksWrapper">
       <div class="track-headers" id="trackHeaders">
-        <div class="th" style="width:50px;min-width:50px"><span class="th-title" style="font-size:8px">DEPTH<br>m</span></div>
-        <div class="th" style="width:30px;min-width:30px"><span class="th-title" style="font-size:9px">LTH</span></div>
-        <div class="th" style="flex:1;min-width:60px" id="th-gr"><span class="th-title">GR</span><span class="th-unit">API</span><div class="th-range"><span>0</span><span>150</span></div></div>
-        <div class="th" style="flex:1;min-width:60px" id="th-rhob"><span class="th-title">RHOB</span><span class="th-unit">g/cc</span><div class="th-range"><span>2.0</span><span>2.8</span></div></div>
-        <div class="th" style="flex:1;min-width:60px" id="th-nphi"><span class="th-title">NPHI</span><span class="th-unit">v/v</span><div class="th-range"><span>0.5</span><span>0.0</span></div></div>
-        <div class="th" style="flex:1;min-width:60px" id="th-rt"><span class="th-title">RT</span><span class="th-unit">Ω·m</span><div class="th-range"><span>0.2</span><span>200</span></div></div>
-        <div class="th" style="flex:1;min-width:60px" id="th-dt"><span class="th-title">DT</span><span class="th-unit">μs/ft</span><div class="th-range"><span>40</span><span>140</span></div></div>
-        <div class="th" style="flex:1;min-width:60px" id="th-cali"><span class="th-title">CALI</span><span class="th-unit">in</span><div class="th-range"><span>6</span><span>16</span></div></div>
-        <div class="th" style="flex:1;min-width:60px;border-right:none" id="th-sw"><span class="th-title">Sw</span><span class="th-unit">frac</span><div class="th-range"><span>0</span><span>1</span></div></div>
+        <div class="th" style="width:48px;min-width:48px"><span class="th-title" style="font-size:8px">DEPTH<br>m</span></div>
+        <div class="th" style="width:28px;min-width:28px"><span class="th-title" style="font-size:8px">LTH</span></div>
+        <div class="th" style="flex:1;min-width:55px"><span class="th-title">GR</span><span class="th-unit">API</span><div class="th-range"><span>0</span><span>150</span></div></div>
+        <div class="th" style="flex:1;min-width:55px"><span class="th-title">RHOB</span><span class="th-unit">g/cc</span><div class="th-range"><span>2.0</span><span>2.8</span></div></div>
+        <div class="th" style="flex:1;min-width:55px"><span class="th-title">NPHI</span><span class="th-unit">v/v</span><div class="th-range"><span>0.5</span><span>0.0</span></div></div>
+        <div class="th" style="flex:1;min-width:55px"><span class="th-title">RT</span><span class="th-unit">Ω·m</span><div class="th-range"><span>0.2</span><span>200</span></div></div>
+        <div class="th" style="flex:1;min-width:55px"><span class="th-title">DT</span><span class="th-unit">μs/ft</span><div class="th-range"><span>40</span><span>140</span></div></div>
+        <div class="th" style="flex:1;min-width:55px"><span class="th-title">CALI</span><span class="th-unit">in</span><div class="th-range"><span>6</span><span>16</span></div></div>
+        <div class="th" style="flex:1;min-width:55px;border-right:none"><span class="th-title">Sw</span><span class="th-unit">frac</span><div class="th-range"><span>0</span><span>1</span></div></div>
       </div>
       <div class="tracks-scroll" id="tracksScroll">
         <div class="tracks-inner" id="tracksInner">
-          <div class="track-col track-col-depth"><canvas id="cvDepth" width="50"></canvas></div>
-          <div class="track-col track-col-lith"><canvas id="cvLith" width="30"></canvas></div>
-          <div class="track-col track-col-log" id="col-gr"><canvas id="cvGR" width="80"></canvas></div>
-          <div class="track-col track-col-log" id="col-rhob"><canvas id="cvRHOB" width="80"></canvas></div>
-          <div class="track-col track-col-log" id="col-nphi"><canvas id="cvNPHI" width="80"></canvas></div>
-          <div class="track-col track-col-log" id="col-rt"><canvas id="cvRT" width="80"></canvas></div>
-          <div class="track-col track-col-log" id="col-dt"><canvas id="cvDT" width="80"></canvas></div>
-          <div class="track-col track-col-log" id="col-cali"><canvas id="cvCALI" width="80"></canvas></div>
-          <div class="track-col track-col-last" id="col-sw">
-            <canvas id="cvSW" width="80"></canvas>
-            <div class="zone-band" id="zoneA"></div>
-            <div class="zone-band" id="zoneB"></div>
-            <div class="zone-band" id="zoneC"></div>
+          <div class="track-col" style="width:48px;border-right:1px solid var(--black5);background:var(--black3)"><canvas id="cvDepth" width="48"></canvas></div>
+          <div class="track-col" style="width:28px;border-right:1px solid var(--black5)"><canvas id="cvLith" width="28"></canvas></div>
+          <div class="track-col" style="flex:1;border-right:1px solid var(--black5);min-width:55px"><canvas id="cvGR" width="75"></canvas></div>
+          <div class="track-col" style="flex:1;border-right:1px solid var(--black5);min-width:55px"><canvas id="cvRHOB" width="75"></canvas></div>
+          <div class="track-col" style="flex:1;border-right:1px solid var(--black5);min-width:55px"><canvas id="cvNPHI" width="75"></canvas></div>
+          <div class="track-col" style="flex:1;border-right:1px solid var(--black5);min-width:55px"><canvas id="cvRT" width="75"></canvas></div>
+          <div class="track-col" style="flex:1;border-right:1px solid var(--black5);min-width:55px"><canvas id="cvDT" width="75"></canvas></div>
+          <div class="track-col" style="flex:1;border-right:1px solid var(--black5);min-width:55px"><canvas id="cvCALI" width="75"></canvas></div>
+          <div class="track-col" style="flex:1;min-width:55px;position:relative" id="swCol">
+            <canvas id="cvSW" width="75"></canvas>
+            <div class="zone-band" id="zb0"></div><div class="zone-band" id="zb1"></div>
+            <div class="zone-band" id="zb2"></div><div class="zone-band" id="zb3"></div>
+            <!-- Formation tops markers -->
+            <div id="topsOverlay" style="position:absolute;top:0;left:0;width:100%;pointer-events:none;"></div>
           </div>
           <div class="hover-line" id="hoverLine"></div>
         </div>
       </div>
     </div>
 
+    <!-- Side panel -->
     <div class="side-panel">
       <div class="panel-box">
         <div class="panel-title">DEPTH READOUT</div>
-        <div id="readout"><div class="readout-hint">Hover over<br>tracks to<br>inspect values</div></div>
+        <div id="readout"><div class="readout-hint">Hover over<br>tracks</div></div>
       </div>
       <div class="panel-box">
         <div class="panel-title">RESERVOIR ZONES</div>
-        <div id="zonesPanel"><div style="color:var(--white5);font-size:9px">Auto-detected<br>after data loads</div></div>
+        <div id="zonesPanel"><div style="color:var(--white5);font-size:9px">Load well data</div></div>
+      </div>
+      <div class="panel-box">
+        <div class="panel-title">FLUID CONTACTS</div>
+        <div id="fluidPanel"><div style="color:var(--white5);font-size:9px">Auto-detected<br>on load</div></div>
       </div>
       <div class="panel-box">
         <div class="panel-title">LITHOLOGY KEY</div>
@@ -301,557 +354,919 @@
       </div>
       <div class="panel-box">
         <div class="panel-title">MISSING CURVES</div>
-        <div id="missingPanel"><div style="color:var(--white5);font-size:9px">None</div></div>
+        <div id="missingPanel"><div style="color:var(--white5);font-size:9px">—</div></div>
       </div>
     </div>
   </div>
 
   <footer>
-    <div class="footer-logo"><span class="footer-petro">Petro</span><span class="footer-ser">SER</span></div>
+    <div class="footer-logo"><span class="footer-petro">Petro</span><span class="footer-ser">SER</span><span class="footer-ver">1.5 ULTRA</span></div>
     <span>OPEN SOURCE · FREE TOOL · petroser.web.app</span>
     <span>BY SERHOUDJI © 2026</span>
   </footer>
+</div>
 
-</main>
+<!-- ════════════════ TAB: CROSSPLOTS ════════════════ -->
+<div class="tab-panel" id="tab-crossplots">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+    <div>
+      <div style="color:var(--gold);font-size:11px;letter-spacing:3px;margin-bottom:3px">CROSSPLOT ANALYSIS</div>
+      <div style="color:var(--white4);font-size:9px;letter-spacing:2px">Load a well in the LOG VIEWER tab first</div>
+    </div>
+    <button class="btn btn-gold btn-sm" onclick="renderAllCrossplots()">↺ REFRESH PLOTS</button>
+  </div>
+  <div class="crossplot-grid">
+    <div class="crossplot-card">
+      <div class="crossplot-title">RHOB vs NPHI <span class="crossplot-sub">Lithology & Fluid ID</span></div>
+      <canvas class="xplot" id="xpRN" width="380" height="280"></canvas>
+    </div>
+    <div class="crossplot-card">
+      <div class="crossplot-title">GR vs RT <span class="crossplot-sub">Reservoir Quality</span></div>
+      <canvas class="xplot" id="xpGR" width="380" height="280"></canvas>
+    </div>
+    <div class="crossplot-card">
+      <div class="crossplot-title">NPHI vs Sw <span class="crossplot-sub">Porosity vs Saturation</span></div>
+      <canvas class="xplot" id="xpNS" width="380" height="280"></canvas>
+    </div>
+    <div class="crossplot-card">
+      <div class="crossplot-title">RT vs Sw <span class="crossplot-sub">Fluid Identification</span></div>
+      <canvas class="xplot" id="xpRS" width="380" height="280"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ TAB: NET PAY ════════════════ -->
+<div class="tab-panel" id="tab-netpay">
+  <div style="display:grid;grid-template-columns:340px 1fr;gap:20px;">
+    <div>
+      <div style="color:var(--gold);font-size:11px;letter-spacing:3px;margin-bottom:14px">NET PAY CALCULATOR</div>
+      <div style="background:var(--black3);border:1px solid var(--black5);border-top:2px solid var(--gold3);padding:16px;">
+        <div style="color:var(--white4);font-size:9px;letter-spacing:2px;margin-bottom:12px">CUTOFF PARAMETERS</div>
+        <div class="cutoff-row"><span class="cutoff-label">GR MAX</span><input class="cutoff-input" id="co-gr" type="number" value="65" step="1"/><span style="color:var(--white4);font-size:9px">API</span></div>
+        <div class="cutoff-row"><span class="cutoff-label">RHOB MAX</span><input class="cutoff-input" id="co-rhob" type="number" value="2.45" step="0.01"/><span style="color:var(--white4);font-size:9px">g/cc</span></div>
+        <div class="cutoff-row"><span class="cutoff-label">NPHI MIN</span><input class="cutoff-input" id="co-nphi" type="number" value="0.10" step="0.01"/><span style="color:var(--white4);font-size:9px">v/v</span></div>
+        <div class="cutoff-row"><span class="cutoff-label">RT MIN</span><input class="cutoff-input" id="co-rt" type="number" value="10" step="1"/><span style="color:var(--white4);font-size:9px">Ω·m</span></div>
+        <div class="cutoff-row"><span class="cutoff-label">Sw MAX</span><input class="cutoff-input" id="co-sw" type="number" value="0.50" step="0.01"/><span style="color:var(--white4);font-size:9px">frac</span></div>
+        <button class="btn btn-gold" style="width:100%;margin-top:10px" onclick="calcNetPay()">CALCULATE NET PAY</button>
+        <div class="result-box" id="netpayResult" style="display:none">
+          <div class="result-row"><span class="result-key">GROSS SAND</span><span class="result-val" id="np-gross">—</span></div>
+          <div class="result-row"><span class="result-key">NET SAND</span><span class="result-val" id="np-net">—</span></div>
+          <div class="result-row"><span class="result-key">NET PAY</span><span class="result-val" id="np-pay">—</span></div>
+          <div class="result-row"><span class="result-key">N/G RATIO</span><span class="result-val" id="np-ng">—</span></div>
+          <div class="result-row"><span class="result-key">AVG POROSITY</span><span class="result-val" id="np-phi">—</span></div>
+          <div class="result-row"><span class="result-key">AVG Sw</span><span class="result-val" id="np-sw">—</span></div>
+          <div class="result-row"><span class="result-key">HYDROCARBON PV</span><span class="result-val" id="np-hcpv">—</span></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div style="color:var(--white4);font-size:9px;letter-spacing:2px;margin-bottom:10px">NET PAY INTERVALS</div>
+      <canvas id="netpayCanvas" width="500" height="480" style="background:var(--black3);border:1px solid var(--black5);display:block;"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ TAB: FORMATION TOPS ════════════════ -->
+<div class="tab-panel" id="tab-tops">
+  <div style="display:grid;grid-template-columns:320px 1fr;gap:20px;">
+    <div>
+      <div style="color:var(--gold);font-size:11px;letter-spacing:3px;margin-bottom:14px">FORMATION TOPS</div>
+      <div style="background:var(--black3);border:1px solid var(--black5);border-top:2px solid var(--gold3);padding:14px;margin-bottom:10px;">
+        <div style="color:var(--white4);font-size:9px;letter-spacing:2px;margin-bottom:10px">ADD FORMATION TOP</div>
+        <div class="tops-row">
+          <input class="tops-input" id="topName" placeholder="Formation name" style="flex:2"/>
+          <input class="tops-input" id="topDepth" placeholder="Depth (m)" type="number" style="flex:1"/>
+        </div>
+        <div class="tops-row">
+          <input class="tops-input" id="topColor" type="color" value="#c9a84c" style="width:38px;padding:2px;flex:none;cursor:pointer;background:var(--black4);border:1px solid var(--black5)"/>
+          <input class="tops-input" id="topNote" placeholder="Note (optional)" style="flex:1"/>
+          <button class="btn btn-gold btn-sm" onclick="addTop()">+ ADD</button>
+        </div>
+      </div>
+      <div class="tops-list" id="topsList">
+        <div style="color:var(--white5);font-size:9px;padding:8px">No tops added yet</div>
+      </div>
+    </div>
+    <div>
+      <div style="color:var(--white4);font-size:9px;letter-spacing:2px;margin-bottom:10px">LOG WITH FORMATION TOPS</div>
+      <canvas id="topsCanvas" width="520" height="480" style="background:var(--black3);border:1px solid var(--black5);display:block;"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ TAB: WELL COMPARE ════════════════ -->
+<div class="tab-panel" id="tab-compare">
+  <div style="color:var(--gold);font-size:11px;letter-spacing:3px;margin-bottom:6px">WELL COMPARISON</div>
+  <div style="color:var(--white4);font-size:9px;letter-spacing:2px;margin-bottom:14px">Load Well 1 & Well 2 in the LOG VIEWER tab, then click Refresh</div>
+  <div style="display:flex;justify-content:flex-end;margin-bottom:10px;">
+    <button class="btn btn-gold btn-sm" onclick="renderCompare()">↺ REFRESH COMPARISON</button>
+  </div>
+  <div class="compare-grid" id="compareGrid">
+    <div class="compare-col w1">
+      <div class="compare-header" style="color:var(--white2)">⬜ WELL 1 — <span id="cmp-name1">Not loaded</span></div>
+      <div style="overflow-y:auto;max-height:480px;position:relative;"><canvas id="cvCmp1" width="380"></canvas></div>
+    </div>
+    <div class="compare-col w2">
+      <div class="compare-header" style="color:var(--gold)">🟡 WELL 2 — <span id="cmp-name2">Not loaded</span></div>
+      <div style="overflow-y:auto;max-height:480px;position:relative;"><canvas id="cvCmp2" width="380"></canvas></div>
+    </div>
+  </div>
+  <div id="compareStats" style="margin-top:14px;display:none;">
+    <div style="color:var(--gold);font-size:10px;letter-spacing:2px;margin-bottom:10px">COMPARISON SUMMARY</div>
+    <div id="compareTable"></div>
+  </div>
+</div>
 
 <script>
 // ══════════════════════════════════════════════
-//  GLOBAL STATE
+//  GLOBALS
 // ══════════════════════════════════════════════
-let currentLogs = [];
-let currentMeta = {};
-let detectedZones = [];
+let wells=[null,null]; // well[0]=primary, well[1]=compare
+let formationTops=[];
+let detectedZones=[];
+let fluidContacts=[];
+const PX=window.devicePixelRatio||1;
 
-const CURVE_ALIASES = {
-  GR:   ['GR','GAMMA','GAM','GR_EDTC','GRC','GR1'],
-  RHOB: ['RHOB','RHOZ','DEN','DENS','DENSITY','RHOB_EDTC'],
-  NPHI: ['NPHI','NEUT','TNPH','CNCF','NPH','NPHI_EDTC'],
-  RT:   ['RT','ILD','LLD','RDEEP','RESD','M2RX','AT90','HDRS','RT_HRLT'],
-  SW:   ['SW','SWT','SWE','SWIR'],
-  DT:   ['DT','DTC','AC','DTHF','DT4P','DT_EDTC','DTCO'],
-  CALI: ['CALI','CAL','CALX','CALY','HCAL'],
+const CURVE_ALIASES={
+  GR:['GR','GAMMA','GAM','GR_EDTC','GRC','GR1'],
+  RHOB:['RHOB','RHOZ','DEN','DENS','DENSITY'],
+  NPHI:['NPHI','NEUT','TNPH','CNCF','NPH'],
+  RT:['RT','ILD','LLD','RDEEP','RESD','M2RX','AT90','HDRS'],
+  SW:['SW','SWT','SWE'],
+  DT:['DT','DTC','AC','DTHF','DTCO'],
+  CALI:['CALI','CAL','CALX','HCAL'],
 };
+const CC={GR:'#ffffff',RHOB:'#bbbbbb',NPHI:'#777777',RT:'#dddddd',DT:'#999999',CALI:'#aaaaaa',SW:'#eeeeee'};
+const CMIN={GR:0,RHOB:2.0,NPHI:0.5,RT:0.2,DT:40,CALI:6,SW:0};
+const CMAX={GR:150,RHOB:2.8,NPHI:0.0,RT:200,DT:140,CALI:16,SW:1};
+const CLOG={RT:true};
 
-const CURVE_CONFIG = {
-  GR:   {min:0,   max:150, color:'#ffffff', fill:true,  log:false, unit:'API'},
-  RHOB: {min:2.0, max:2.8, color:'#bbbbbb', fill:false, log:false, unit:'g/cc'},
-  NPHI: {min:0.5, max:0.0, color:'#777777', fill:false, log:false, unit:'v/v'},
-  RT:   {min:0.2, max:200, color:'#dddddd', fill:false, log:true,  unit:'Ω·m'},
-  DT:   {min:40,  max:140, color:'#999999', fill:false, log:false, unit:'μs/ft'},
-  CALI: {min:6,   max:16,  color:'#aaaaaa', fill:false, log:false, unit:'in'},
-  SW:   {min:0,   max:1,   color:'#eeeeee', fill:true,  log:false, unit:'frac'},
-};
+// ══════════════════════════════════════════════
+//  TAB SWITCHING
+// ══════════════════════════════════════════════
+function switchTab(id){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if(id==='crossplots') renderAllCrossplots();
+  if(id==='compare') renderCompare();
+  if(id==='tops') renderTopsCanvas();
+}
 
 // ══════════════════════════════════════════════
 //  LAS PARSER
 // ══════════════════════════════════════════════
-function parseLAS(text) {
-  const lines = text.replace(/\r\n/g,'\n').replace(/\r/g,'\n').split('\n');
-  const meta  = {WELL:'UNKNOWN',FLD:'',LOC:'',STRT:null,STOP:null,STEP:null,NULL:-999.25};
-  const curves = [];
-  let section  = '';
-  let dataLines = [];
-
-  for (let i=0; i<lines.length; i++) {
-    const raw = lines[i];
-    const line = raw.trim();
-    if (!line || line.startsWith('#')) continue;
-
-    if (line.startsWith('~W')) { section='W'; continue; }
-    if (line.startsWith('~C')) { section='C'; continue; }
-    if (line.startsWith('~A')) { section='A'; continue; }
-    if (line.startsWith('~')) { section='OTHER'; continue; }
-
-    if (section === 'W') {
-      const m = line.match(/^([A-Z_0-9]+)\s*\.\S*\s+([^:]+):/i);
-      if (m) {
-        const key = m[1].toUpperCase().trim();
-        const val = m[2].trim();
-        if (key==='WELL') meta.WELL=val||'UNKNOWN';
-        if (key==='FLD')  meta.FLD=val;
-        if (key==='LOC')  meta.LOC=val;
-        if (key==='STRT') meta.STRT=parseFloat(val);
-        if (key==='STOP') meta.STOP=parseFloat(val);
-        if (key==='STEP') meta.STEP=parseFloat(val);
-        if (key==='NULL') meta.NULL=parseFloat(val);
-      }
+function parseLAS(text){
+  const lines=text.replace(/\r\n/g,'\n').replace(/\r/g,'\n').split('\n');
+  const meta={WELL:'UNKNOWN',FLD:'',LOC:'',STRT:null,STOP:null,STEP:null,NULL:-999.25};
+  const curves=[];let section='';let dataLines=[];
+  for(const raw of lines){
+    const line=raw.trim();
+    if(!line||line.startsWith('#'))continue;
+    if(line.startsWith('~W')){section='W';continue;}
+    if(line.startsWith('~C')){section='C';continue;}
+    if(line.startsWith('~A')){section='A';continue;}
+    if(line.startsWith('~')){section='O';continue;}
+    if(section==='W'){
+      const m=line.match(/^([A-Z_0-9]+)\s*\.\S*\s+([^:]+):/i);
+      if(m){const k=m[1].toUpperCase().trim(),v=m[2].trim();
+        if(k==='WELL')meta.WELL=v;if(k==='FLD')meta.FLD=v;if(k==='LOC')meta.LOC=v;
+        if(k==='STRT')meta.STRT=parseFloat(v);if(k==='STOP')meta.STOP=parseFloat(v);
+        if(k==='STEP')meta.STEP=parseFloat(v);if(k==='NULL')meta.NULL=parseFloat(v);}
     }
-    if (section === 'C') {
-      const m = line.match(/^([A-Z_0-9]+)\s*\.\S*\s+/i);
-      if (m) curves.push(m[1].toUpperCase().trim());
-    }
-    if (section === 'A') {
-      const nums = line.trim().split(/\s+/).map(Number);
-      if (nums.length > 0 && !isNaN(nums[0])) dataLines.push(nums);
-    }
+    if(section==='C'){const m=line.match(/^([A-Z_0-9]+)\s*\./i);if(m)curves.push(m[1].toUpperCase().trim());}
+    if(section==='A'){const nums=line.trim().split(/\s+/).map(Number);if(nums.length>0&&!isNaN(nums[0]))dataLines.push(nums);}
   }
-
-  if (curves.length === 0 || dataLines.length === 0) return null;
-
-  // Build column arrays
-  const colData = {};
-  curves.forEach((c,i) => { colData[c] = []; });
-  dataLines.forEach(row => {
-    curves.forEach((c,i) => {
-      const v = row[i];
-      colData[c].push((v === meta.NULL || isNaN(v)) ? null : v);
-    });
+  if(!curves.length||!dataLines.length)return null;
+  const colData={};curves.forEach(c=>{colData[c]=[];});
+  dataLines.forEach(row=>curves.forEach((c,i)=>{const v=row[i];colData[c].push((v===meta.NULL||isNaN(v))?null:v);}));
+  const depthCol=curves[0];const depths=colData[depthCol];
+  const mapped={};
+  Object.entries(CURVE_ALIASES).forEach(([std,aliases])=>{
+    for(const a of aliases)if(colData[a]!==undefined){mapped[std]=colData[a];break;}
   });
-
-  const depthCol = curves[0];
-  const depths   = colData[depthCol];
-
-  // Map to standard curve names
-  const mapped = {};
-  Object.entries(CURVE_ALIASES).forEach(([std, aliases]) => {
-    for (const alias of aliases) {
-      if (colData[alias] !== undefined) { mapped[std] = colData[alias]; break; }
-    }
-  });
-
-  // Build log array
-  const logs = [];
-  for (let i=0; i<depths.length; i++) {
-    if (depths[i] === null) continue;
-    const row = { depth: depths[i] };
-    Object.entries(mapped).forEach(([std, arr]) => {
-      row[std.toLowerCase()] = arr[i];
-    });
-    // Compute Sw from RT if not present
-    if (row.sw === undefined || row.sw === null) {
-      if (row.rt !== null && row.rt !== undefined && row.rt > 0) {
-        row.sw = Math.min(1, Math.max(0.05, 0.9 / Math.sqrt(row.rt / 5)));
-      }
-    }
-    // Lithology from GR
-    if (row.gr !== null && row.gr !== undefined) {
-      row.lith = row.gr > 65 ? 'shale' : 'sandstone';
-    } else {
-      row.lith = 'unknown';
-    }
+  const logs=[];
+  for(let i=0;i<depths.length;i++){
+    if(depths[i]===null)continue;
+    const row={depth:depths[i]};
+    Object.entries(mapped).forEach(([std,arr])=>{row[std.toLowerCase()]=arr[i];});
+    if(!row.sw&&row.rt&&row.rt>0)row.sw=Math.min(1,Math.max(0.05,0.9/Math.sqrt(row.rt/5)));
+    row.lith=row.gr!=null?(row.gr>65?'shale':'sandstone'):'unknown';
     logs.push(row);
   }
-
-  // Missing curves
-  const missing = Object.keys(CURVE_ALIASES).filter(std => mapped[std] === undefined && std !== 'SW');
-
-  return { meta, curves, logs, missing, mapped };
+  const missing=Object.keys(CURVE_ALIASES).filter(s=>!mapped[s]&&s!=='SW');
+  return{meta,logs,missing,mapped};
 }
 
 // ══════════════════════════════════════════════
-//  AUTO-DETECT RESERVOIR ZONES
+//  DEMO DATA
 // ══════════════════════════════════════════════
-function detectZones(logs) {
-  const zones = [];
-  let inZone = false, zoneStart = null, zoneIdx = 0;
-  const labels = ['A','B','C','D','E'];
+function generateDemo(offset=0){
+  const logs=[];
+  for(let d=2800;d<=3400;d+=2){
+    const t=(d-2800)/600;
+    const lith=d<2950?'shale':d<3100?'sandstone':d<3200?'shale':'sandstone';
+    const gr=lith==='shale'?85+Math.sin(t*12)*18+Math.random()*12:22+Math.sin(t*8)*10+Math.random()*8;
+    const rhob=lith==='shale'?2.55+Math.sin(t*9)*.08+Math.random()*.04:2.25+Math.sin(t*6)*.12+Math.random()*.05;
+    const nphi=lith==='shale'?.32+Math.sin(t*10)*.06+Math.random()*.03:.18+Math.sin(t*7)*.05+Math.random()*.02;
+    const rt=(lith==='sandstone'&&d>3050&&d<3180)?45+Math.sin(t*15)*30+Math.random()*20:4+Math.sin(t*11)*2+Math.random()*1.5;
+    const sw=rt>20?Math.max(0.15,0.9/Math.sqrt(rt/5)):1.0;
+    const dt=lith==='shale'?95+Math.sin(t*8)*8+Math.random()*5:68+Math.sin(t*7)*6+Math.random()*4;
+    const cali=8.5+Math.sin(t*14)*.8+Math.random()*.3+offset*.5;
+    logs.push({depth:d+offset*10,gr:gr+offset*5,rhob,nphi,rt,sw,dt,cali,lith});
+  }
+  return{
+    meta:{WELL:offset?'SOUHIL-2':'SOUHIL-1',FLD:'Hassi Messaoud Formation',LOC:"32°54'N, 6°04'E",STRT:2800,STOP:3400,STEP:2},
+    logs,missing:[],
+    mapped:{GR:true,RHOB:true,NPHI:true,RT:true,SW:true,DT:true,CALI:true}
+  };
+}
 
-  logs.forEach((d, i) => {
-    const isSand = d.lith === 'sandstone';
-    const highRt  = d.rt !== null && d.rt !== undefined && d.rt > 15;
-    const isRes   = isSand && highRt;
+// ══════════════════════════════════════════════
+//  ZONE & FLUID DETECTION
+// ══════════════════════════════════════════════
+function avg(arr){return arr.length?arr.reduce((a,b)=>a+b,0)/arr.length:null;}
 
-    if (isRes && !inZone) { inZone=true; zoneStart=d.depth; }
-    if (!isRes && inZone) {
-      const thickness = d.depth - zoneStart;
-      if (thickness > 4 && zoneIdx < labels.length) {
-        const zLogs   = logs.slice(logs.findIndex(x=>x.depth===zoneStart), i);
-        const avgSw   = avg(zLogs.map(x=>x.sw).filter(x=>x!==null&&x!==undefined));
-        const avgNphi = avg(zLogs.map(x=>x.nphi).filter(x=>x!==null&&x!==undefined));
-        zones.push({
-          name: 'ZONE '+labels[zoneIdx++],
-          top: zoneStart, base: d.depth,
-          sw: avgSw ? avgSw.toFixed(2) : '—',
-          porosity: avgNphi ? (avgNphi*100).toFixed(1)+'%' : '—',
-          net: thickness.toFixed(0)+' m',
-        });
+function detectZones(logs){
+  const zones=[];let inZ=false,zStart=null,zIdx=0;
+  const labels=['A','B','C','D','E'];
+  logs.forEach((d,i)=>{
+    const isRes=d.lith==='sandstone'&&d.rt!=null&&d.rt>15;
+    if(isRes&&!inZ){inZ=true;zStart=d.depth;}
+    if(!isRes&&inZ){
+      const thick=d.depth-zStart;
+      if(thick>4&&zIdx<labels.length){
+        const sl=logs.slice(logs.findIndex(x=>x.depth===zStart),i);
+        const aSw=avg(sl.map(x=>x.sw).filter(x=>x!=null));
+        const aN=avg(sl.map(x=>x.nphi).filter(x=>x!=null));
+        zones.push({name:'ZONE '+labels[zIdx++],top:zStart,base:d.depth,
+          sw:aSw?aSw.toFixed(2):'—',porosity:aN?(aN*100).toFixed(1)+'%':'—',net:thick.toFixed(0)+' m'});
       }
-      inZone=false;
+      inZ=false;
     }
   });
   return zones;
 }
 
-function avg(arr) {
-  if (!arr.length) return null;
-  return arr.reduce((a,b)=>a+b,0)/arr.length;
-}
-
-// ══════════════════════════════════════════════
-//  DEMO DATA GENERATOR
-// ══════════════════════════════════════════════
-function generateDemo() {
-  const logs = [];
-  for (let depth=2800; depth<=3400; depth+=2) {
-    const t=(depth-2800)/600;
-    const lith=depth<2950?'shale':depth<3100?'sandstone':depth<3200?'shale':'sandstone';
-    const gr  =lith==='shale'?85+Math.sin(t*12)*18+Math.random()*12:22+Math.sin(t*8)*10+Math.random()*8;
-    const rhob=lith==='shale'?2.55+Math.sin(t*9)*.08+Math.random()*.04:2.25+Math.sin(t*6)*.12+Math.random()*.05;
-    const nphi=lith==='shale'?.32+Math.sin(t*10)*.06+Math.random()*.03:.18+Math.sin(t*7)*.05+Math.random()*.02;
-    const rt  =(lith==='sandstone'&&depth>3050&&depth<3180)?45+Math.sin(t*15)*30+Math.random()*20:4+Math.sin(t*11)*2+Math.random()*1.5;
-    const sw  =rt>20?Math.max(0.15,0.9/Math.sqrt(rt/5)):1.0;
-    const dt  =lith==='shale'?95+Math.sin(t*8)*8+Math.random()*5:68+Math.sin(t*7)*6+Math.random()*4;
-    const cali=8.5+Math.sin(t*14)*.8+Math.random()*.3;
-    logs.push({depth,gr,rhob,nphi,rt,sw,dt,cali,lith});
+function detectFluidContacts(logs){
+  const contacts=[];
+  for(let i=1;i<logs.length;i++){
+    const prev=logs[i-1],cur=logs[i];
+    if(prev.sw!=null&&cur.sw!=null&&prev.lith==='sandstone'&&cur.lith==='sandstone'){
+      if(prev.sw<0.45&&cur.sw>0.6)contacts.push({type:'OWC',depth:cur.depth,label:'Oil-Water Contact'});
+      if(prev.sw<0.25&&cur.sw>0.4)contacts.push({type:'GOC',depth:cur.depth,label:'Gas-Oil Contact'});
+    }
   }
-  return {
-    meta:{WELL:'SOUHIL-1',FLD:'Hassi Messaoud Formation',LOC:'32°54\'N, 6°04\'E',STRT:2800,STOP:3400,STEP:2},
-    logs,
-    missing:[],
-    mapped:{GR:true,RHOB:true,NPHI:true,RT:true,SW:true,DT:true,CALI:true},
-  };
+  return contacts;
 }
 
 // ══════════════════════════════════════════════
-//  RENDER ENGINE
+//  CANVAS UTILS
 // ══════════════════════════════════════════════
-const PX = window.devicePixelRatio || 1;
-
-function initCanvas(id, w, h) {
-  const cv = document.getElementById(id);
-  if (!cv) return null;
-  cv.width=w*PX; cv.height=h*PX;
-  cv.style.width=w+'px'; cv.style.height=h+'px';
-  const ctx=cv.getContext('2d'); ctx.scale(PX,PX); return ctx;
+function initCV(id,w,h){
+  const cv=document.getElementById(id);if(!cv)return null;
+  cv.width=w*PX;cv.height=h*PX;cv.style.width=w+'px';cv.style.height=h+'px';
+  const ctx=cv.getContext('2d');ctx.scale(PX,PX);return ctx;
 }
-
 function norm(v,mn,mx){return Math.min(1,Math.max(0,(v-mn)/(mx-mn)));}
 function normLog(v,mn,mx){return norm(Math.log10(Math.max(0.001,v)),Math.log10(mn),Math.log10(mx));}
 
-function renderAll(logs) {
-  const W=80, H=logs.length*2;
+// ══════════════════════════════════════════════
+//  RENDER LOG TRACKS
+// ══════════════════════════════════════════════
+function renderLogs(logs,which=0){
+  const W=75,H=logs.length*2;
+  const dMin=logs[0].depth,dMax=logs[logs.length-1].depth;
 
-  // ── Depth
-  (function(){
-    const ctx=initCanvas('cvDepth',50,H); if(!ctx)return;
-    ctx.fillStyle='#111'; ctx.fillRect(0,0,50,H);
-    const step = logs.length > 500 ? 100 : 50;
-    const dMin=logs[0].depth, dMax=logs[logs.length-1].depth;
-    for(let d=Math.ceil(dMin/step)*step; d<=dMax; d+=step){
+  // Depth track
+  (()=>{
+    const ctx=initCV('cvDepth',48,H);if(!ctx)return;
+    ctx.fillStyle='#111';ctx.fillRect(0,0,48,H);
+    const step=logs.length>500?100:50;
+    for(let d=Math.ceil(dMin/step)*step;d<=dMax;d+=step){
       const y=(d-dMin)/(dMax-dMin)*H;
-      ctx.strokeStyle='#2a2a2a'; ctx.lineWidth=1;
-      ctx.beginPath(); ctx.moveTo(38,y); ctx.lineTo(50,y); ctx.stroke();
-      ctx.fillStyle='#555'; ctx.font='8px "Courier Prime",monospace';
-      ctx.textAlign='right'; ctx.fillText(d,36,y+3);
+      ctx.strokeStyle='#2a2a2a';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(36,y);ctx.lineTo(48,y);ctx.stroke();
+      ctx.fillStyle='#555';ctx.font='8px "Courier Prime",monospace';ctx.textAlign='right';ctx.fillText(d,34,y+3);
     }
   })();
 
-  // ── Lithology
-  (function(){
-    const ctx=initCanvas('cvLith',30,H); if(!ctx)return;
+  // Lith track
+  (()=>{
+    const ctx=initCV('cvLith',28,H);if(!ctx)return;
     logs.forEach((d,i)=>{
       ctx.fillStyle=d.lith==='sandstone'?'rgba(220,220,220,.9)':d.lith==='shale'?'rgba(50,50,50,.95)':'rgba(120,120,120,.6)';
-      ctx.fillRect(0,i*2,30,2.5);
+      ctx.fillRect(0,i*2,28,2.5);
     });
   })();
 
-  // ── Curves
-  const curves = [
-    {id:'cvGR',   key:'gr',   cfg:CURVE_CONFIG.GR},
-    {id:'cvRHOB', key:'rhob', cfg:CURVE_CONFIG.RHOB},
-    {id:'cvNPHI', key:'nphi', cfg:CURVE_CONFIG.NPHI},
-    {id:'cvRT',   key:'rt',   cfg:CURVE_CONFIG.RT},
-    {id:'cvDT',   key:'dt',   cfg:CURVE_CONFIG.DT},
-    {id:'cvCALI', key:'cali', cfg:CURVE_CONFIG.CALI},
-    {id:'cvSW',   key:'sw',   cfg:CURVE_CONFIG.SW},
-  ];
-
-  curves.forEach(({id,key,cfg})=>{
-    const ctx=initCanvas(id,W,H); if(!ctx)return;
+  // Curve tracks
+  [['cvGR','gr','GR'],['cvRHOB','rhob','RHOB'],['cvNPHI','nphi','NPHI'],
+   ['cvRT','rt','RT'],['cvDT','dt','DT'],['cvCALI','cali','CALI'],['cvSW','sw','SW']
+  ].forEach(([id,key,std])=>{
+    const ctx=initCV(id,W,H);if(!ctx)return;
+    const mn=CMIN[std],mx=CMAX[std],col=CC[std],isLog=CLOG[std];
+    const fill=std==='GR'||std==='SW';
     const pts=logs.map((d,i)=>{
-      const v=d[key];
-      if(v===null||v===undefined) return null;
-      const x=(cfg.log?normLog(v,cfg.min,cfg.max):norm(v,cfg.min,cfg.max))*W;
+      const v=d[key];if(v==null)return null;
+      const x=(isLog?normLog(v,mn,mx):norm(v,mn,mx))*W;
       return[x,i*2];
     });
-    const valid=pts.filter(Boolean);
-    if(valid.length===0){
-      // show "N/A" label
-      ctx.fillStyle='#222'; ctx.fillRect(0,0,W,H);
-      ctx.fillStyle='#333'; ctx.font='8px "Courier Prime",monospace';
-      ctx.textAlign='center';
-      for(let y=20;y<H;y+=60) ctx.fillText('N/A',W/2,y);
-      return;
+    if(fill){
+      ctx.beginPath();ctx.moveTo(0,0);
+      pts.forEach(p=>p&&ctx.lineTo(p[0],p[1]));
+      ctx.lineTo(0,H);ctx.closePath();
+      ctx.fillStyle='rgba(255,255,255,0.05)';ctx.fill();
     }
-    if(cfg.fill){
-      ctx.beginPath(); ctx.moveTo(0,0);
-      pts.forEach(p=>p?ctx.lineTo(p[0],p[1]):null);
-      ctx.lineTo(0,H); ctx.closePath();
-      ctx.fillStyle='rgba(255,255,255,0.06)'; ctx.fill();
-    }
-    ctx.beginPath();
-    let started=false;
-    pts.forEach(p=>{
-      if(!p){started=false;return;}
-      if(!started){ctx.moveTo(p[0],p[1]);started=true;}
-      else ctx.lineTo(p[0],p[1]);
-    });
-    ctx.strokeStyle=cfg.color; ctx.lineWidth=1.3; ctx.stroke();
+    ctx.beginPath();let started=false;
+    pts.forEach(p=>{if(!p){started=false;return;}started?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);started=true;});
+    ctx.strokeStyle=col;ctx.lineWidth=1.2;ctx.stroke();
   });
 
-  // ── Zone bands
+  // Zone bands
   detectedZones.forEach((z,i)=>{
-    const dMin=logs[0].depth;
-    const dMax=logs[logs.length-1].depth;
-    const el=document.getElementById(['zoneA','zoneB','zoneC'][i]);
-    if(!el)return;
+    const el=document.getElementById('zb'+i);if(!el)return;
     const topY=(z.top-dMin)/(dMax-dMin)*H;
     const baseY=(z.base-dMin)/(dMax-dMin)*H;
-    el.style.top=topY+'px'; el.style.height=(baseY-topY)+'px';
-    el.style.background='rgba(255,255,255,0.06)';
-    el.style.borderTop='1px solid rgba(255,255,255,0.3)';
-    el.style.borderBottom='1px solid rgba(255,255,255,0.3)';
+    el.style.top=topY+'px';el.style.height=(baseY-topY)+'px';
+    el.style.background='rgba(201,168,76,0.06)';
+    el.style.borderTop='1px solid rgba(201,168,76,0.35)';
+    el.style.borderBottom='1px solid rgba(201,168,76,0.35)';
   });
-  // hide unused
-  ['zoneA','zoneB','zoneC'].forEach((id,i)=>{
-    if(i>=detectedZones.length){
-      const el=document.getElementById(id);
-      if(el){el.style.height='0';el.style.border='none';}
-    }
+  for(let i=detectedZones.length;i<4;i++){
+    const el=document.getElementById('zb'+i);if(el){el.style.height='0';el.style.border='none';}
+  }
+
+  // Formation tops overlay
+  const ov=document.getElementById('topsOverlay');
+  if(ov){
+    ov.innerHTML='';
+    formationTops.forEach(t=>{
+      const y=(t.depth-dMin)/(dMax-dMin)*H;
+      if(y<0||y>H)return;
+      const line=document.createElement('div');
+      line.style.cssText=`position:absolute;left:0;width:100%;top:${y}px;height:1px;background:${t.color};opacity:.8;`;
+      const lbl=document.createElement('div');
+      lbl.style.cssText=`position:absolute;right:2px;top:${y-9}px;font-size:7px;color:${t.color};letter-spacing:1px;font-family:'Courier Prime',monospace;`;
+      lbl.textContent=t.name;
+      ov.appendChild(line);ov.appendChild(lbl);
+    });
+  }
+
+  setupHover(logs);
+}
+
+// ══════════════════════════════════════════════
+//  HOVER
+// ══════════════════════════════════════════════
+function setupHover(logs){
+  const sc=document.getElementById('tracksScroll');
+  const hl=document.getElementById('hoverLine');
+  const ro=document.getElementById('readout');
+  const dMin=logs[0].depth,dMax=logs[logs.length-1].depth;
+  const H=logs.length*2;
+  const nsc=sc.cloneNode(true);sc.parentNode.replaceChild(nsc,sc);
+  const sc2=document.getElementById('tracksScroll');
+  const hl2=document.getElementById('hoverLine');
+  sc2.addEventListener('mousemove',e=>{
+    const rect=sc2.getBoundingClientRect();
+    const relY=e.clientY-rect.top+sc2.scrollTop;
+    const depth=dMin+(relY/H)*(dMax-dMin);
+    hl2.style.top=relY+'px';hl2.style.display='block';
+    const idx=Math.round((Math.min(dMax,Math.max(dMin,depth))-dMin)/(dMax-dMin)*(logs.length-1));
+    const log=logs[Math.min(idx,logs.length-1)];if(!log)return;
+    const lc=log.lith==='sandstone'?'#ddd':log.lith==='shale'?'#666':'#999';
+    ro.innerHTML=`<div class="readout-depth">${log.depth.toFixed(1)} m</div>`+
+      [['GR',log.gr,1,'API',CC.GR],['RHOB',log.rhob,3,'g/cc',CC.RHOB],
+       ['NPHI',log.nphi,3,'v/v',CC.NPHI],['RT',log.rt,2,'Ω·m',CC.RT],
+       ['DT',log.dt,1,'μs/ft',CC.DT],['CALI',log.cali,2,'in',CC.CALI],
+       ['Sw',log.sw,3,'',CC.SW]].filter(([,v])=>v!=null)
+      .map(([k,v,dp,u,c])=>`<div class="readout-row"><span class="readout-key">${k}</span><span class="readout-val" style="color:${c}">${v.toFixed(dp)} <span class="readout-unit">${u}</span></span></div>`).join('')+
+      `<div class="readout-lith" style="color:${lc}">${log.lith.toUpperCase()}</div>`;
+  });
+  sc2.addEventListener('mouseleave',()=>{hl2.style.display='none';ro.innerHTML='<div class="readout-hint">Hover over<br>tracks</div>';});
+}
+
+// ══════════════════════════════════════════════
+//  CROSSPLOTS
+// ══════════════════════════════════════════════
+function drawCrossplot(canvasId,logs,xKey,yKey,xLabel,yLabel,xMin,xMax,yMin,yMax,xLog,yLog){
+  const W=380,H=280,PAD={l:42,r:16,t:16,b:36};
+  const ctx=initCV(canvasId,W,H);if(!ctx)return;
+  ctx.fillStyle='#0a0a0a';ctx.fillRect(0,0,W,H);
+
+  const pw=W-PAD.l-PAD.r,ph=H-PAD.t-PAD.b;
+
+  // Grid
+  ctx.strokeStyle='#1a1a1a';ctx.lineWidth=.5;
+  for(let i=0;i<=5;i++){
+    const x=PAD.l+i/5*pw,y=PAD.t+i/5*ph;
+    ctx.beginPath();ctx.moveTo(x,PAD.t);ctx.lineTo(x,PAD.t+ph);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(PAD.l,y);ctx.lineTo(PAD.l+pw,y);ctx.stroke();
+  }
+
+  // Axes
+  ctx.strokeStyle='#333';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(PAD.l,PAD.t);ctx.lineTo(PAD.l,PAD.t+ph);ctx.lineTo(PAD.l+pw,PAD.t+ph);ctx.stroke();
+
+  // Labels
+  ctx.fillStyle='#555';ctx.font='9px "Courier Prime",monospace';ctx.textAlign='center';
+  ctx.fillText(xLabel,PAD.l+pw/2,H-4);
+  ctx.save();ctx.translate(12,PAD.t+ph/2);ctx.rotate(-Math.PI/2);ctx.fillText(yLabel,0,0);ctx.restore();
+
+  // Axis ticks
+  ctx.fillStyle='#444';ctx.font='7px "Courier Prime",monospace';
+  for(let i=0;i<=4;i++){
+    const fx=i/4,fy=i/4;
+    const xv=xLog?Math.pow(10,Math.log10(xMin)+fx*(Math.log10(xMax)-Math.log10(xMin))):xMin+fx*(xMax-xMin);
+    const yv=yLog?Math.pow(10,Math.log10(yMin)+fy*(Math.log10(yMax)-Math.log10(yMin))):yMin+fy*(yMax-yMin);
+    ctx.textAlign='center';ctx.fillText(xv.toFixed(xv>10?0:1),PAD.l+fx*pw,PAD.t+ph+11);
+    ctx.textAlign='right';ctx.fillText(yv.toFixed(yv>10?0:2),PAD.l-4,PAD.t+(1-fy)*ph+3);
+  }
+
+  // Points
+  logs.forEach(d=>{
+    const xv=d[xKey],yv=d[yKey];if(xv==null||yv==null)return;
+    const px2=(xLog?normLog(xv,xMin,xMax):norm(xv,xMin,xMax))*pw+PAD.l;
+    const py=(yLog?1-normLog(yv,yMin,yMax):1-norm(yv,yMin,yMax))*ph+PAD.t;
+    const col=d.lith==='sandstone'?'rgba(220,220,220,0.6)':d.lith==='shale'?'rgba(100,100,100,0.5)':'rgba(150,150,150,0.4)';
+    ctx.beginPath();ctx.arc(px2,py,2,0,Math.PI*2);
+    ctx.fillStyle=col;ctx.fill();
+  });
+
+  // Legend
+  ctx.fillStyle='#ddd';ctx.font='8px "Courier Prime",monospace';ctx.textAlign='left';
+  ctx.beginPath();ctx.arc(PAD.l+8,PAD.t+8,3,0,Math.PI*2);ctx.fillStyle='rgba(220,220,220,0.7)';ctx.fill();
+  ctx.fillStyle='#888';ctx.fillText('Sandstone',PAD.l+14,PAD.t+11);
+  ctx.beginPath();ctx.arc(PAD.l+80,PAD.t+8,3,0,Math.PI*2);ctx.fillStyle='rgba(100,100,100,0.7)';ctx.fill();
+  ctx.fillStyle='#666';ctx.fillText('Shale',PAD.l+86,PAD.t+11);
+}
+
+function renderAllCrossplots(){
+  const logs=wells[0]?.logs;
+  if(!logs){
+    ['xpRN','xpGR','xpNS','xpRS'].forEach(id=>{
+      const ctx=initCV(id,380,280);if(!ctx)return;
+      ctx.fillStyle='#111';ctx.fillRect(0,0,380,280);
+      ctx.fillStyle='#333';ctx.font='10px "Courier Prime",monospace';ctx.textAlign='center';
+      ctx.fillText('LOAD A WELL FIRST',190,140);
+    });
+    return;
+  }
+  drawCrossplot('xpRN',logs,'nphi','rhob','NPHI (v/v)','RHOB (g/cc)',0.5,0,2.0,2.8,false,false);
+  drawCrossplot('xpGR',logs,'gr','rt','GR (API)','RT (Ω·m)',0,150,0.2,200,false,true);
+  drawCrossplot('xpNS',logs,'nphi','sw','NPHI (v/v)','Sw (frac)',0.5,0,0,1,false,false);
+  drawCrossplot('xpRS',logs,'rt','sw','RT (Ω·m)','Sw (frac)',0.2,200,0,1,true,false);
+}
+
+// ══════════════════════════════════════════════
+//  NET PAY CALCULATOR
+// ══════════════════════════════════════════════
+function calcNetPay(){
+  const logs=wells[0]?.logs;
+  if(!logs){alert('Load a well first.');return;}
+  const grMax=parseFloat(document.getElementById('co-gr').value);
+  const rhobMax=parseFloat(document.getElementById('co-rhob').value);
+  const nphiMin=parseFloat(document.getElementById('co-nphi').value);
+  const rtMin=parseFloat(document.getElementById('co-rt').value);
+  const swMax=parseFloat(document.getElementById('co-sw').value);
+  const step=Math.abs(wells[0].meta.STEP)||2;
+
+  let grossSand=0,netSand=0,netPay=0;
+  const payLogs=[],payNphi=[],paySw=[];
+
+  logs.forEach(d=>{
+    const isSand=d.lith==='sandstone'&&(d.gr==null||d.gr<=grMax)&&(d.rhob==null||d.rhob<=rhobMax);
+    if(isSand)grossSand+=step;
+    const isNet=isSand&&(d.nphi==null||d.nphi>=nphiMin)&&(d.rt==null||d.rt>=rtMin);
+    if(isNet)netSand+=step;
+    const isPay=isNet&&(d.sw==null||d.sw<=swMax);
+    if(isPay){netPay+=step;payLogs.push(d);if(d.nphi!=null)payNphi.push(d.nphi);if(d.sw!=null)paySw.push(d.sw);}
+  });
+
+  const ng=grossSand>0?(netPay/grossSand).toFixed(2):'—';
+  const avgPhi=payNphi.length?avg(payNphi):null;
+  const avgSw=paySw.length?avg(paySw):null;
+  const hcpv=avgPhi&&avgSw?(netPay*avgPhi*(1-avgSw)).toFixed(1):'—';
+
+  document.getElementById('np-gross').textContent=grossSand.toFixed(0)+' m';
+  document.getElementById('np-net').textContent=netSand.toFixed(0)+' m';
+  document.getElementById('np-pay').textContent=netPay.toFixed(0)+' m';
+  document.getElementById('np-ng').textContent=ng;
+  document.getElementById('np-phi').textContent=avgPhi?(avgPhi*100).toFixed(1)+'%':'—';
+  document.getElementById('np-sw').textContent=avgSw?avgSw.toFixed(2):'—';
+  document.getElementById('np-hcpv').textContent=hcpv+' m³/m²';
+  document.getElementById('netpayResult').style.display='block';
+
+  // Update header stat
+  document.getElementById('sc-netpay').textContent=netPay.toFixed(0);
+
+  // Draw net pay canvas
+  drawNetPayCanvas(logs,payLogs,step);
+}
+
+function drawNetPayCanvas(logs,payLogs,step){
+  const W=500,H=480,PAD=20;
+  const ctx=initCV('netpayCanvas',W,H);if(!ctx)return;
+  ctx.fillStyle='#111';ctx.fillRect(0,0,W,H);
+  const dMin=logs[0].depth,dMax=logs[logs.length-1].depth;
+  const ph=H-PAD*2;
+  const paySet=new Set(payLogs.map(d=>d.depth));
+
+  logs.forEach((d,i)=>{
+    const y=PAD+(d.depth-dMin)/(dMax-dMin)*ph;
+    const isP=paySet.has(d.depth);
+    ctx.fillStyle=isP?'rgba(201,168,76,0.5)':d.lith==='sandstone'?'rgba(180,180,180,0.15)':'rgba(40,40,40,0.5)';
+    ctx.fillRect(60,y,W-80,step/(dMax-dMin)*ph+1);
+    if(isP){ctx.fillStyle='rgba(201,168,76,0.8)';ctx.fillRect(60,y,8,step/(dMax-dMin)*ph+1);}
+  });
+
+  // Depth axis
+  ctx.fillStyle='#555';ctx.font='8px "Courier Prime",monospace';ctx.textAlign='right';
+  for(let d=Math.ceil(dMin/50)*50;d<=dMax;d+=50){
+    const y=PAD+(d-dMin)/(dMax-dMin)*ph;
+    ctx.strokeStyle='#2a2a2a';ctx.lineWidth=.5;ctx.beginPath();ctx.moveTo(55,y);ctx.lineTo(W-20,y);ctx.stroke();
+    ctx.fillText(d,52,y+3);
+  }
+
+  // Legend
+  ctx.fillStyle='rgba(201,168,76,0.8)';ctx.fillRect(70,10,12,10);
+  ctx.fillStyle='#c9a84c';ctx.font='9px "Courier Prime",monospace';ctx.textAlign='left';
+  ctx.fillText('NET PAY',88,19);
+  ctx.fillStyle='rgba(180,180,180,0.3)';ctx.fillRect(150,10,12,10);
+  ctx.fillStyle='#888';ctx.fillText('GROSS SAND',168,19);
+}
+
+// ══════════════════════════════════════════════
+//  FORMATION TOPS
+// ══════════════════════════════════════════════
+const TOP_COLORS=['#c9a84c','#ffffff','#888888','#aaaaaa','#dddddd','#666666'];
+let topColorIdx=0;
+
+function addTop(){
+  const name=document.getElementById('topName').value.trim();
+  const depth=parseFloat(document.getElementById('topDepth').value);
+  const color=document.getElementById('topColor').value;
+  const note=document.getElementById('topNote').value.trim();
+  if(!name||isNaN(depth)){alert('Enter formation name and depth.');return;}
+  formationTops.push({name,depth,color,note});
+  formationTops.sort((a,b)=>a.depth-b.depth);
+  document.getElementById('topName').value='';
+  document.getElementById('topDepth').value='';
+  document.getElementById('topNote').value='';
+  renderTopsList();
+  if(wells[0])renderLogs(wells[0].logs);
+  renderTopsCanvas();
+}
+
+function deleteTop(i){
+  formationTops.splice(i,1);
+  renderTopsList();
+  if(wells[0])renderLogs(wells[0].logs);
+  renderTopsCanvas();
+}
+
+function renderTopsList(){
+  const el=document.getElementById('topsList');
+  if(!formationTops.length){el.innerHTML='<div style="color:var(--white5);font-size:9px;padding:8px">No tops added yet</div>';return;}
+  el.innerHTML=formationTops.map((t,i)=>`
+    <div class="top-item" style="border-left-color:${t.color}">
+      <div class="top-item-name">${t.name}${t.note?` <span style="color:var(--white4);font-size:8px">(${t.note})</span>`:''}</div>
+      <div class="top-item-depth">${t.depth.toFixed(1)} m</div>
+      <button class="top-item-del" onclick="deleteTop(${i})">✕</button>
+    </div>`).join('');
+}
+
+function renderTopsCanvas(){
+  const W=520,H=480;
+  const ctx=initCV('topsCanvas',W,H);if(!ctx)return;
+  ctx.fillStyle='#111';ctx.fillRect(0,0,W,H);
+  const logs=wells[0]?.logs;
+  if(!logs){ctx.fillStyle='#333';ctx.font='10px "Courier Prime",monospace';ctx.textAlign='center';ctx.fillText('LOAD A WELL FIRST',W/2,H/2);return;}
+  const dMin=logs[0].depth,dMax=logs[logs.length-1].depth,ph=H-40;
+  const trackW=60;
+
+  // GR track
+  logs.forEach((d,i)=>{
+    if(d.gr==null)return;
+    const x=40+norm(d.gr,0,150)*trackW;
+    const y=20+(d.depth-dMin)/(dMax-dMin)*ph;
+    ctx.fillStyle='rgba(255,255,255,0.7)';ctx.fillRect(40,y,x-40,1.5);
+  });
+  ctx.strokeStyle='#333';ctx.lineWidth=1;
+  ctx.strokeRect(40,20,trackW,ph);
+  ctx.fillStyle='#555';ctx.font='8px "Courier Prime",monospace';ctx.textAlign='center';
+  ctx.fillText('GR',40+trackW/2,16);
+
+  // Depth axis
+  ctx.fillStyle='#555';ctx.font='8px "Courier Prime",monospace';ctx.textAlign='right';
+  for(let d=Math.ceil(dMin/50)*50;d<=dMax;d+=50){
+    const y=20+(d-dMin)/(dMax-dMin)*ph;
+    ctx.strokeStyle='#222';ctx.lineWidth=.5;
+    ctx.beginPath();ctx.moveTo(38,y);ctx.lineTo(W-20,y);ctx.stroke();
+    ctx.fillText(d,36,y+3);
+  }
+
+  // Formation tops lines
+  formationTops.forEach(t=>{
+    const y=20+(t.depth-dMin)/(dMax-dMin)*ph;
+    if(y<20||y>H-20)return;
+    ctx.strokeStyle=t.color;ctx.lineWidth=1.5;
+    ctx.setLineDash([4,3]);
+    ctx.beginPath();ctx.moveTo(38,y);ctx.lineTo(W-20,y);ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle=t.color;ctx.font='bold 9px "Courier Prime",monospace';ctx.textAlign='left';
+    ctx.fillText('▶ '+t.name+' ('+t.depth.toFixed(0)+'m)',115,y-2);
   });
 }
 
 // ══════════════════════════════════════════════
-//  UI UPDATES
+//  WELL COMPARE
 // ══════════════════════════════════════════════
-function updateUI(result, sourceName) {
-  const {meta, logs, missing, mapped} = result;
-  currentLogs = logs;
-  currentMeta = meta;
+function renderCompare(){
+  [0,1].forEach(wi=>{
+    const w=wells[wi];const cid='cvCmp'+(wi+1);
+    document.getElementById('cmp-name'+(wi+1)).textContent=w?w.meta.WELL:'Not loaded';
+    if(!w){
+      const ctx=initCV(cid,380,100);if(!ctx)return;
+      ctx.fillStyle='#111';ctx.fillRect(0,0,380,100);
+      ctx.fillStyle='#333';ctx.font='10px "Courier Prime",monospace';ctx.textAlign='center';
+      ctx.fillText(wi===0?'Load Well 1 in Log Viewer':'Load Well 2 in Log Viewer (upload box)',190,50);
+      return;
+    }
+    const logs=w.logs;const W=380,TW=50,H=logs.length*2;
+    const ctx=initCV(cid,W,H);if(!ctx)return;
+    ctx.fillStyle='#0a0a0a';ctx.fillRect(0,0,W,H);
+    const dMin=logs[0].depth,dMax=logs[logs.length-1].depth;
+    const col=wi===0?'#ffffff':'#c9a84c';
 
-  // Detect zones
-  detectedZones = detectZones(logs);
+    // Depth ticks
+    ctx.fillStyle='#444';ctx.font='7px "Courier Prime",monospace';ctx.textAlign='right';
+    for(let d=Math.ceil(dMin/50)*50;d<=dMax;d+=50){
+      const y=(d-dMin)/(dMax-dMin)*H;
+      ctx.strokeStyle='#1a1a1a';ctx.lineWidth=.5;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();
+      ctx.fillText(d,TW-3,y+3);
+    }
 
-  // Well header
-  document.getElementById('wellNameEl').textContent = meta.WELL || 'UNKNOWN';
-  document.getElementById('wellFieldEl').textContent = meta.FLD || '—';
-  document.getElementById('wellLocEl').textContent   = meta.LOC || '—';
-  const d0=logs[0].depth, dN=logs[logs.length-1].depth;
-  document.getElementById('wellDepthRangeEl').textContent = d0.toFixed(0)+' – '+dN.toFixed(0)+' m';
-  document.getElementById('wellStepEl').textContent = (meta.STEP||'—')+' m';
+    // GR curve
+    ctx.beginPath();let st=false;
+    logs.forEach((d,i)=>{
+      if(d.gr==null){st=false;return;}
+      const x=TW+norm(d.gr,0,150)*(W-TW-4);const y=i*2;
+      st?ctx.lineTo(x,y):ctx.moveTo(x,y);st=true;
+    });
+    ctx.strokeStyle=col;ctx.lineWidth=1;ctx.stroke();
 
-  // Badges
-  const badgesEl=document.getElementById('wellBadges');
-  badgesEl.innerHTML='';
-  if(sourceName) badgesEl.innerHTML+=`<span class="badge">${sourceName.toUpperCase().replace('.LAS','')}</span>`;
-  if(mapped.GR)   badgesEl.innerHTML+=`<span class="badge">GR ✓</span>`;
-  if(mapped.RHOB) badgesEl.innerHTML+=`<span class="badge">RHOB ✓</span>`;
+    // RT curve (right side)
+    ctx.beginPath();st=false;
+    logs.forEach((d,i)=>{
+      if(d.rt==null){st=false;return;}
+      const x=TW+normLog(d.rt,0.2,200)*(W-TW-4);const y=i*2;
+      st?ctx.lineTo(x,y):ctx.moveTo(x,y);st=true;
+    });
+    ctx.strokeStyle=col.replace('ff','88');ctx.lineWidth=.8;ctx.setLineDash([3,2]);ctx.stroke();ctx.setLineDash([]);
+  });
 
-  // Stats
-  const grVals   = logs.map(d=>d.gr).filter(v=>v!==null&&v!==undefined);
-  const rhobVals = logs.map(d=>d.rhob).filter(v=>v!==null&&v!==undefined);
-  document.getElementById('sc-range').textContent  = (dN-d0).toFixed(0);
-  document.getElementById('sc-points').textContent = logs.length;
-  document.getElementById('sc-gr').textContent     = grVals.length   ? avg(grVals).toFixed(0)   : '—';
-  document.getElementById('sc-rhob').textContent   = rhobVals.length ? avg(rhobVals).toFixed(2) : '—';
-  document.getElementById('sc-curves').textContent = Object.keys(mapped).length;
-  document.getElementById('sc-zones').textContent  = detectedZones.length;
+  // Comparison stats table
+  if(wells[0]&&wells[1]){
+    document.getElementById('compareStats').style.display='block';
+    const w1=wells[0],w2=wells[1];
+    const keys=['gr','rhob','nphi','rt','sw'];
+    const labels=['GR (API)','RHOB (g/cc)','NPHI (v/v)','RT (Ω·m)','Sw (frac)'];
+    const dp=[0,3,3,1,2];
+    let html=`<table style="width:100%;border-collapse:collapse;font-size:9px;font-family:'Courier Prime',monospace;">
+      <tr style="border-bottom:1px solid #2a2a2a">
+        <td style="padding:6px 10px;color:#555;letter-spacing:2px">CURVE</td>
+        <td style="padding:6px 10px;color:#aaa;letter-spacing:2px">WELL 1 AVG</td>
+        <td style="padding:6px 10px;color:#c9a84c;letter-spacing:2px">WELL 2 AVG</td>
+        <td style="padding:6px 10px;color:#555;letter-spacing:2px">DELTA</td>
+      </tr>`;
+    keys.forEach((k,i)=>{
+      const a1=avg(w1.logs.map(d=>d[k]).filter(v=>v!=null));
+      const a2=avg(w2.logs.map(d=>d[k]).filter(v=>v!=null));
+      const delta=a1&&a2?(a2-a1).toFixed(dp[i]):'—';
+      const dc=parseFloat(delta)>0?'#5db88a':parseFloat(delta)<0?'#e06c6c':'#555';
+      html+=`<tr style="border-bottom:1px solid #111">
+        <td style="padding:5px 10px;color:#666;letter-spacing:1px">${labels[i]}</td>
+        <td style="padding:5px 10px;color:#aaa">${a1?a1.toFixed(dp[i]):'—'}</td>
+        <td style="padding:5px 10px;color:#c9a84c">${a2?a2.toFixed(dp[i]):'—'}</td>
+        <td style="padding:5px 10px;color:${dc}">${delta!=='—'?(parseFloat(delta)>0?'+':'')+delta:'—'}</td>
+      </tr>`;
+    });
+    html+='</table>';
+    document.getElementById('compareTable').innerHTML=html;
+  }
+}
+
+// ══════════════════════════════════════════════
+//  LOAD & UPDATE UI
+// ══════════════════════════════════════════════
+function showStatus(msg,type){
+  const sb=document.getElementById('statusBar');
+  sb.className='status-bar show '+type;
+  sb.innerHTML=(type==='loading'?'<span class="spinner"></span>':'')+msg;
+}
+
+function updateUI(result,wellIdx,srcName){
+  wells[wellIdx]=result;
+  if(wellIdx===1){
+    document.getElementById('ub2name').textContent=srcName||result.meta.WELL;
+    document.getElementById('ub2').classList.add('loaded');
+    showStatus('✓ Well 2 loaded: '+result.meta.WELL+' · Switch to WELL COMPARE tab','ok');
+    return;
+  }
+
+  const{meta,logs,missing}=result;
+  detectedZones=detectZones(logs);
+  fluidContacts=detectFluidContacts(logs);
 
   // Well info bar
+  const dMin=logs[0].depth,dMax=logs[logs.length-1].depth;
   const wib=document.getElementById('wellInfoBar');
   wib.innerHTML=`
     <div class="wi-item"><div class="wi-label">WELL</div><div class="wi-value big">${meta.WELL||'—'}</div></div>
     <div class="wi-item"><div class="wi-label">FIELD</div><div class="wi-value">${meta.FLD||'—'}</div></div>
     <div class="wi-item"><div class="wi-label">LOCATION</div><div class="wi-value">${meta.LOC||'—'}</div></div>
-    <div class="wi-item"><div class="wi-label">DEPTH RANGE</div><div class="wi-value">${d0.toFixed(0)} – ${dN.toFixed(0)} m</div></div>
+    <div class="wi-item"><div class="wi-label">DEPTH RANGE</div><div class="wi-value">${dMin.toFixed(0)} – ${dMax.toFixed(0)} m</div></div>
     <div class="wi-item"><div class="wi-label">STEP</div><div class="wi-value">${meta.STEP||'—'} m</div></div>
-    <div class="wi-item"><div class="wi-label">SAMPLES</div><div class="wi-value">${logs.length}</div></div>
-  `;
+    <div class="wi-item"><div class="wi-label">SAMPLES</div><div class="wi-value">${logs.length}</div></div>`;
   wib.classList.add('show');
+
+  // Stats
+  const grV=logs.map(d=>d.gr).filter(v=>v!=null);
+  const rhV=logs.map(d=>d.rhob).filter(v=>v!=null);
+  document.getElementById('sc-range').textContent=(dMax-dMin).toFixed(0);
+  document.getElementById('sc-pts').textContent=logs.length;
+  document.getElementById('sc-gr').textContent=grV.length?avg(grV).toFixed(0):'—';
+  document.getElementById('sc-rhob').textContent=rhV.length?avg(rhV).toFixed(2):'—';
+  document.getElementById('sc-zones').textContent=detectedZones.length;
+  document.getElementById('sc-fluid').textContent=fluidContacts.length?fluidContacts[0].type:'NONE';
 
   // Zones panel
   const zp=document.getElementById('zonesPanel');
-  if(detectedZones.length===0){
-    zp.innerHTML='<div style="color:var(--white5);font-size:9px">No reservoir zones<br>detected (check RT curve)</div>';
-  } else {
-    zp.innerHTML=detectedZones.map((z,i)=>`
-      <button class="zone-btn" id="zb${i}" onclick="toggleZonePanel(${i})">
-        <div class="zone-name" style="color:#fff">${z.name}</div>
-        <div class="zone-range">${parseFloat(z.top).toFixed(0)} – ${parseFloat(z.base).toFixed(0)} m</div>
-        <div class="zone-detail" id="zd${i}">
-          <div class="zone-detail-row"><span>Sw</span><span class="zone-detail-val">${z.sw}</span></div>
-          <div class="zone-detail-row"><span>Porosity</span><span class="zone-detail-val">${z.porosity}</span></div>
-          <div class="zone-detail-row"><span>Net</span><span class="zone-detail-val">${z.net}</span></div>
-        </div>
-      </button>`).join('');
-  }
+  zp.innerHTML=detectedZones.length?detectedZones.map((z,i)=>`
+    <button class="zone-btn" id="zpb${i}" onclick="toggleZP(${i})">
+      <div class="zone-name" style="color:var(--gold)">${z.name}</div>
+      <div class="zone-range">${parseFloat(z.top).toFixed(0)} – ${parseFloat(z.base).toFixed(0)} m</div>
+      <div class="zone-detail" id="zpd${i}">
+        <div class="zone-detail-row"><span>Sw</span><span class="zone-detail-val">${z.sw}</span></div>
+        <div class="zone-detail-row"><span>Porosity</span><span class="zone-detail-val">${z.porosity}</span></div>
+        <div class="zone-detail-row"><span>Net</span><span class="zone-detail-val">${z.net}</span></div>
+      </div>
+    </button>`).join('')
+    :'<div style="color:var(--white5);font-size:9px">None detected</div>';
 
-  // Missing curves
+  // Fluid contacts panel
+  const fp=document.getElementById('fluidPanel');
+  fp.innerHTML=fluidContacts.length?fluidContacts.map(c=>`
+    <div style="padding:5px 8px;background:var(--black4);border-left:2px solid var(--gold3);margin-bottom:4px;">
+      <div style="color:var(--gold);font-size:9px;letter-spacing:1px">${c.type}</div>
+      <div style="color:var(--white3);font-size:9px">${c.depth.toFixed(1)} m — ${c.label}</div>
+    </div>`).join('')
+    :'<div style="color:var(--white5);font-size:9px">None detected</div>';
+
+  // Missing
   const mp=document.getElementById('missingPanel');
-  if(missing.length===0){
-    mp.innerHTML='<div style="color:#3a5a3a;font-size:9px;letter-spacing:1px">✓ All curves found</div>';
-  } else {
-    mp.innerHTML=missing.map(c=>`<span class="missing-tag">⚠ ${c} NOT FOUND</span><br/>`).join('');
-  }
+  mp.innerHTML=missing.length?missing.map(c=>`<span class="missing-tag">⚠ ${c}</span><br/>`).join('')
+    :'<div style="color:#3a5a3a;font-size:9px">✓ All curves</div>';
 
-  // Render
-  renderAll(logs);
-  setupHover(logs);
+  // UB1
+  document.getElementById('ub1name').textContent=srcName||meta.WELL;
+  document.getElementById('ub1').classList.add('loaded');
+
+  renderLogs(logs);
+}
+
+function toggleZP(i){
+  const det=document.getElementById('zpd'+i);const btn=document.getElementById('zpb'+i);
+  const open=det.classList.toggle('open');
+  btn.style.borderColor=open?'rgba(201,168,76,.4)':'#2a2a2a';
+  btn.style.background=open?'rgba(201,168,76,.04)':'transparent';
 }
 
 // ══════════════════════════════════════════════
-//  HOVER READOUT
+//  FILE INPUT
 // ══════════════════════════════════════════════
-function setupHover(logs) {
-  const scroll=document.getElementById('tracksScroll');
-  const hline=document.getElementById('hoverLine');
-  const ro=document.getElementById('readout');
-  const dMin=logs[0].depth, dMax=logs[logs.length-1].depth;
-  const H=logs.length*2;
-
-  // Remove old listeners by cloning
-  const newScroll=scroll.cloneNode(true);
-  scroll.parentNode.replaceChild(newScroll,scroll);
-
-  // Re-get after clone
-  const sc=document.getElementById('tracksScroll');
-  const hl=document.getElementById('hoverLine');
-
-  sc.addEventListener('mousemove',e=>{
-    const rect=sc.getBoundingClientRect();
-    const relY=e.clientY-rect.top+sc.scrollTop;
-    const depth=dMin+(relY/H)*(dMax-dMin);
-    const clamped=Math.min(dMax,Math.max(dMin,depth));
-    hl.style.top=relY+'px'; hl.style.display='block';
-
-    const idx=Math.round((clamped-dMin)/(dMax-dMin)*(logs.length-1));
-    const log=logs[Math.min(idx,logs.length-1)];
-    if(!log)return;
-
-    const lithColor=log.lith==='sandstone'?'#ddd':log.lith==='shale'?'#666':'#999';
-    const rows=[
-      ['GR',  log.gr,  1,'API',  '#ffffff'],
-      ['RHOB',log.rhob,3,'g/cc', '#bbbbbb'],
-      ['NPHI',log.nphi,3,'v/v',  '#777777'],
-      ['RT',  log.rt,  2,'Ω·m',  '#dddddd'],
-      ['DT',  log.dt,  1,'μs/ft','#999999'],
-      ['CALI',log.cali,2,'in',   '#aaaaaa'],
-      ['Sw',  log.sw,  3,'',     '#eeeeee'],
-    ].filter(([,v])=>v!==null&&v!==undefined);
-
-    ro.innerHTML=`
-      <div class="readout-depth">${log.depth.toFixed(1)} m</div>
-      ${rows.map(([k,v,dp,u,c])=>`
-        <div class="readout-row">
-          <span class="readout-key">${k}</span>
-          <span class="readout-val" style="color:${c}">${v.toFixed(dp)} <span class="readout-unit">${u}</span></span>
-        </div>`).join('')}
-      <div class="readout-lith" style="color:${lithColor}">${log.lith.toUpperCase()}</div>`;
-  });
-  sc.addEventListener('mouseleave',()=>{
-    hl.style.display='none';
-    ro.innerHTML='<div class="readout-hint">Hover over<br>tracks to<br>inspect values</div>';
+function setupUpload(inputId,wellIdx,statusMsg){
+  const inp=document.getElementById(inputId);
+  inp.addEventListener('change',e=>{
+    const f=e.target.files[0];if(!f)return;
+    processFile(f,wellIdx);
   });
 }
+setupUpload('lasFile1',0);
+setupUpload('lasFile2',1);
 
-// ══════════════════════════════════════════════
-//  FILE UPLOAD
-// ══════════════════════════════════════════════
-function showStatus(msg, type) {
-  const sb=document.getElementById('statusBar');
-  sb.className='status-bar show '+type;
-  sb.innerHTML=(type==='loading'?'<span class="spinner"></span>':'')+msg;
-}
-function hideStatus(){ document.getElementById('statusBar').className='status-bar'; }
-
-document.getElementById('lasFile').addEventListener('change', function(e){
-  const file=e.target.files[0]; if(!file)return;
-  processFile(file);
+['ub1','ub2'].forEach((id,wi)=>{
+  const el=document.getElementById(id);
+  el.addEventListener('dragover',e=>{e.preventDefault();el.classList.add('drag-over');});
+  el.addEventListener('dragleave',()=>el.classList.remove('drag-over'));
+  el.addEventListener('drop',e=>{e.preventDefault();el.classList.remove('drag-over');const f=e.dataTransfer.files[0];if(f)processFile(f,wi);});
 });
 
-const uz=document.getElementById('uploadZone');
-uz.addEventListener('dragover',e=>{e.preventDefault();uz.classList.add('drag-over');});
-uz.addEventListener('dragleave',()=>uz.classList.remove('drag-over'));
-uz.addEventListener('drop',e=>{
-  e.preventDefault(); uz.classList.remove('drag-over');
-  const file=e.dataTransfer.files[0];
-  if(file) processFile(file);
-});
-
-function processFile(file) {
-  if(!file.name.toLowerCase().endsWith('.las')){
-    showStatus('⚠ Invalid file type — please upload a .LAS file','err'); return;
-  }
-  showStatus('Parsing LAS file: '+file.name,'loading');
+function processFile(file,wellIdx){
+  if(!file.name.toLowerCase().endsWith('.las')){showStatus('⚠ Invalid file — use .LAS format','err');return;}
+  showStatus('Parsing: '+file.name,'loading');
   const reader=new FileReader();
   reader.onload=e=>{
     try{
-      const result=parseLAS(e.target.result);
-      if(!result||result.logs.length===0){
-        showStatus('⚠ Could not parse LAS file — check format is LAS 2.0','err'); return;
-      }
-      showStatus('✓ Loaded '+result.logs.length+' samples from '+file.name+' · '+Object.keys(result.mapped).length+' curves detected','ok');
-      updateUI(result, file.name);
-    } catch(err){
-      showStatus('⚠ Parse error: '+err.message,'err');
-    }
+      const r=parseLAS(e.target.result);
+      if(!r||!r.logs.length){showStatus('⚠ Could not parse — check LAS 2.0 format','err');return;}
+      showStatus('✓ Loaded '+r.logs.length+' samples · '+Object.keys(r.mapped).length+' curves · '+file.name,'ok');
+      updateUI(r,wellIdx,file.name);
+    }catch(err){showStatus('⚠ Error: '+err.message,'err');}
   };
   reader.readAsText(file);
 }
 
-// ══════════════════════════════════════════════
-//  DEMO LOADER
-// ══════════════════════════════════════════════
-function loadDemo(e) {
-  e.stopPropagation();
+function loadDemo(){
   showStatus('✓ Demo well loaded — SOUHIL-1 · Hassi Messaoud Formation','ok');
-  updateUI(generateDemo(), 'DEMO');
+  updateUI(generateDemo(),0,'DEMO');
+  // also pre-load well 2 for comparison
+  wells[1]=generateDemo(3);
+  document.getElementById('ub2name').textContent='SOUHIL-2 (demo)';
+  document.getElementById('ub2').classList.add('loaded');
+  document.getElementById('cmp-name2').textContent='SOUHIL-2';
 }
 
 // ══════════════════════════════════════════════
-//  ZONE PANEL TOGGLE
+//  EXPORT
 // ══════════════════════════════════════════════
-function toggleZonePanel(i) {
-  const det=document.getElementById('zd'+i);
-  const btn=document.getElementById('zb'+i);
-  const open=det.classList.toggle('open');
-  btn.style.borderColor=open?'rgba(255,255,255,0.35)':'#2a2a2a';
-  btn.style.background =open?'rgba(255,255,255,0.04)':'transparent';
+function exportPNG(){
+  if(!wells[0]){alert('Load a well first.');return;}
+  const W=700,H=wells[0].logs.length*2+80;
+  const ec=document.createElement('canvas');ec.width=W*PX;ec.height=H*PX;
+  const ctx=ec.getContext('2d');ctx.scale(PX,PX);
+  ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#fff';ctx.font='bold 15px "Courier Prime",monospace';
+  ctx.fillText('PetroSER 1.5 ULTRA — '+wells[0].meta.WELL+'  |  petroser.web.app',16,28);
+  ctx.fillStyle='#555';ctx.font='9px "Courier Prime",monospace';
+  ctx.fillText('Depth: '+wells[0].logs[0].depth.toFixed(0)+'–'+wells[0].logs[wells[0].logs.length-1].depth.toFixed(0)+' m  |  '+wells[0].logs.length+' samples  |  BY SERHOUDJI  |  '+new Date().toISOString().slice(0,10),16,44);
+  ['cvDepth','cvLith','cvGR','cvRHOB','cvNPHI','cvRT','cvDT','cvCALI','cvSW'].reduce((x,id)=>{
+    const cv=document.getElementById(id);if(!cv)return x;
+    ctx.drawImage(cv,x*PX,60*PX,cv.width,cv.height,x,60,cv.width/PX,cv.height/PX);
+    return x+cv.width/PX;
+  },0);
+  const a=document.createElement('a');
+  a.download='PetroSER_'+wells[0].meta.WELL+'_'+new Date().toISOString().slice(0,10)+'.png';
+  a.href=ec.toDataURL('image/png');a.click();
+}
+
+function exportReport(){
+  if(!wells[0]){alert('Load a well first.');return;}
+  const w=wells[0];const logs=w.logs;
+  const dMin=logs[0].depth,dMax=logs[logs.length-1].depth;
+  const grV=logs.map(d=>d.gr).filter(v=>v!=null);
+  const rhV=logs.map(d=>d.rhob).filter(v=>v!=null);
+  const nV=logs.map(d=>d.nphi).filter(v=>v!=null);
+  const rpt=`PETROSER 1.5 ULTRA — WELL REPORT
+${'='.repeat(50)}
+Generated: ${new Date().toLocaleString()}
+Tool: PetroSER 1.5 Ultra | petroser.web.app
+By: SERHOUDJI
+
+WELL INFORMATION
+${'─'.repeat(40)}
+Well Name:    ${w.meta.WELL}
+Field:        ${w.meta.FLD||'—'}
+Location:     ${w.meta.LOC||'—'}
+Depth Range:  ${dMin.toFixed(0)} – ${dMax.toFixed(0)} m
+Step:         ${w.meta.STEP||'—'} m
+Total Samples:${logs.length}
+
+CURVE STATISTICS
+${'─'.repeat(40)}
+GR   avg: ${grV.length?avg(grV).toFixed(1):'—'} API    min: ${grV.length?Math.min(...grV).toFixed(1):'—'}    max: ${grV.length?Math.max(...grV).toFixed(1):'—'}
+RHOB avg: ${rhV.length?avg(rhV).toFixed(3):'—'} g/cc   min: ${rhV.length?Math.min(...rhV).toFixed(3):'—'}    max: ${rhV.length?Math.max(...rhV).toFixed(3):'—'}
+NPHI avg: ${nV.length?avg(nV).toFixed(3):'—'} v/v
+
+RESERVOIR ZONES
+${'─'.repeat(40)}
+${detectedZones.length?detectedZones.map(z=>`${z.name}: ${parseFloat(z.top).toFixed(0)}–${parseFloat(z.base).toFixed(0)} m | Sw=${z.sw} | φ=${z.porosity} | Net=${z.net}`).join('\n'):'No zones detected'}
+
+FLUID CONTACTS
+${'─'.repeat(40)}
+${fluidContacts.length?fluidContacts.map(c=>`${c.type} at ${c.depth.toFixed(1)} m`).join('\n'):'None detected'}
+
+FORMATION TOPS
+${'─'.repeat(40)}
+${formationTops.length?formationTops.map(t=>`${t.name}: ${t.depth.toFixed(1)} m${t.note?' ('+t.note+')':''}`).join('\n'):'No tops defined'}
+
+${'─'.repeat(40)}
+PetroSER 1.5 Ultra | Open Source | petroser.web.app
+`;
+  const blob=new Blob([rpt],{type:'text/plain'});
+  const a=document.createElement('a');
+  a.download='PetroSER_Report_'+w.meta.WELL+'_'+new Date().toISOString().slice(0,10)+'.txt';
+  a.href=URL.createObjectURL(blob);a.click();
 }
 
 // ══════════════════════════════════════════════
-//  EXPORT PNG
-// ══════════════════════════════════════════════
-function exportPNG() {
-  if(currentLogs.length===0){alert('Load a well first.');return;}
-  const wrapper=document.getElementById('tracksWrapper');
-  const w=wrapper.scrollWidth, h=wrapper.scrollHeight+100;
-  const exportCanvas=document.createElement('canvas');
-  exportCanvas.width=w*PX; exportCanvas.height=h*PX;
-  const ctx=exportCanvas.getContext('2d');
-  ctx.scale(PX,PX);
-  ctx.fillStyle='#000'; ctx.fillRect(0,0,w,h);
-
-  // Header text
-  ctx.fillStyle='#fff';
-  ctx.font='bold 16px "Courier Prime",monospace';
-  ctx.fillText('PetroSER — '+( currentMeta.WELL||'Well')+'  |  by SERHOUDJI  |  petroser.web.app', 16, 30);
-  ctx.fillStyle='#555';
-  ctx.font='10px "Courier Prime",monospace';
-  ctx.fillText('Depth: '+(currentLogs[0]?.depth||'').toFixed(0)+' – '+(currentLogs[currentLogs.length-1]?.depth||'').toFixed(0)+' m  |  '+currentLogs.length+' samples  |  Exported '+new Date().toISOString().slice(0,10), 16, 48);
-
-  // Draw all canvases
-  const canvases=['cvDepth','cvLith','cvGR','cvRHOB','cvNPHI','cvRT','cvDT','cvCALI','cvSW'];
-  let xOffset=0;
-  canvases.forEach(id=>{
-    const cv=document.getElementById(id);
-    if(!cv)return;
-    ctx.drawImage(cv, xOffset*PX, 60*PX, cv.width, cv.height, xOffset, 60, cv.width/PX, cv.height/PX);
-    xOffset+=cv.width/PX;
-  });
-
-  const link=document.createElement('a');
-  link.download='PetroSER_'+( currentMeta.WELL||'well')+'_export.png';
-  link.href=exportCanvas.toDataURL('image/png');
-  link.click();
-}
-
-// ══════════════════════════════════════════════
-//  BOOT — load demo on start
+//  BOOT
 // ══════════════════════════════════════════════
 window.addEventListener('load',()=>{
-  showStatus('✓ Demo well loaded — SOUHIL-1 · Hassi Messaoud Formation · Upload your own LAS file above','ok');
-  updateUI(generateDemo(),'DEMO');
+  showStatus('✓ PetroSER 1.5 Ultra ready — upload a LAS file or load the demo well to begin','ok');
+  loadDemo();
 });
 </script>
 </body>
